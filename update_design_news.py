@@ -98,7 +98,7 @@ def safe_link(link):
 
 def canonical_key(link):
     parsed = urlparse(link)
-    query = urlencode((k, v) for k, v in parse_qsl(parsed.query) if not k.lower().startswith("utm_"))
+    query = urlencode([(k, v) for k, v in parse_qsl(parsed.query) if not k.lower().startswith("utm_")])
     return (parsed.netloc.lower(), parsed.path.rstrip("/"), query)
 
 
