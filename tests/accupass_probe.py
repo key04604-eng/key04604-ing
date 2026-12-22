@@ -1,0 +1,96 @@
+"""Public pages only. No credentials, checkout, purchases or production data."""
+import json, os, re, time
+from urllib.parse import quote, urljoin, urlsplit
+from playwright.sync_api import sync_playwright, TimeoutError
+
+origin = 'https://www.accupass.com'
+words = ['金工', '插畫', '設計講座', '沉浸式']
+previous = {}
+report = []
+
+def visit(page, url):
+    time.sleep(1)
+    response = page.goto(url, wait_until='domcontentloaded', timeout=25000)
+    if response and response.status in (403,429):
+        raise SystemExit(f'Stopped: HTTP {response.status}')
+    if not response or response.status >= 400:
+        raise ValueError('HTTP error')
+
+def probe(page, word, row):
+    visit(page, origin+'/search?q='+quote(word))
+    links = page.locator('a[href*="/event/"]')
+    links.first.wait_for(state='attached', timeout=16000)
+    ids = list(dict.fromkeys(m[1] for href in links.evaluate_all('els=>els.map(a=>a.href)')
+                             if (m:=re.match(r'https://www\.accupass\.com/event/(\d+)(?:[?#/]|$)',href))))
+    row['count'] = len(ids)
+    if not ids:
+        return
+    first = previous.setdefault(word, ids)
+    row['common'] = len(set(ids)&set(first))
+    key = first[0]
+    row['found_again'] = key in ids
+    url = origin+'/event/'+key
+    row['url'] = url
+    visit(page,url)
+    title = page.locator('h1').first.inner_text(timeout=15000)
+    page.get_by_text(re.compile(r'GMT\s*\+?0?8')).first.wait_for(timeout=10000)
+    body = page.locator('body').inner_text()
+    row['title'] = title[:75]
+    row['date'] = next((s[:75] for s in body.splitlines() if 'GMT' in s and re.search(r'20\d\d',s)), '')
+    row['place'] = next((s[:70] for s in body.splitlines() if re.search(r'[縣市].{1,5}[區鄉鎮市]|Online Event|線上活動',s)), '')
+    row['detail'] = bool(title and row['date'] and row['place'] and urlsplit(page.url).path.rstrip('/')=='/event/'+key)
+    img = page.locator('img[alt="event-banner"],img[src*="/eventbanner/"]').first
+    if img.count():
+        try:
+            img.evaluate('i=>i.decode()', timeout=5000)
+        except Exception:
+            pass
+        row['width'] = img.evaluate('i=>i.naturalWidth')
+        row['cover'] = img.evaluate('i=>i.currentSrc || i.src').split('?')[0]
+    # Price mentions are evidence only, not verified ticket prices.
+    row['price_hints'] = [s.strip()[:90] for s in body.splitlines()
+        if re.search(r'NT\$|TWD\s*\d|\d[\d,]*\s*元|免費入場|免費參加|免費報名|免票',s,re.I)][:3]
+    ticket = page.locator('a[href*="/eflow/ticket/"]').first
+    row['registration'] = 'no_link'
+    if not ticket.count():
+        return
+    target = urljoin(page.url,ticket.get_attribute('href'))
+    if urlsplit(target).path.rstrip('/')!='/eflow/ticket/'+key or not target.startswith(origin+'/'):
+        return
+    row['ticket'] = target.split('?')[0]
+    visit(page,target)
+    page.wait_for_timeout(2500)
+    path = urlsplit(page.url).path
+    text = page.locator('body').inner_text()
+    row['registration'] = ('back_to_event' if path.rstrip('/')=='/event/'+key else
+        'login' if re.search('login|signin',path,re.I) else
+        'ticket_visible' if path.rstrip('/')=='/eflow/ticket/'+key and title in text and
+        re.search(r'NT\$|TWD\s*\d|免費票|Free Ticket',text,re.I) else 'unconfirmed')
+
+with sync_playwright() as pw:
+    browser = pw.chromium.launch(channel='chrome',headless=True)
+    for n in (1,2):
+        context = browser.new_context(locale='zh-TW',timezone_id='Asia/Taipei')
+        for word in words:
+            page = context.new_page()
+            row = {'round':n,'word':word}
+            try:
+                probe(page,word,row)
+            except Exception as e:
+                row['error'] = type(e).__name__+' '+str(e).splitlines()[0][:100]
+            finally:
+                page.close()
+                report.append(row)
+                print('SAMPLE',json.dumps(row,ensure_ascii=False),flush=True)
+        context.close()
+        if n == 1:
+            time.sleep(12)
+    browser.close()
+
+with open(os.environ['GITHUB_STEP_SUMMARY'],'a') as f:
+    print('## ACCUPASS 公開頁測試\n每輪每個關鍵字抽查一場。金額文字可能含材料費。',file=f)
+    print('|輪次|關鍵字|搜尋筆數|同場活動可讀|封面寬度|有金額或免費線索|選票連結落點|\n|---|---|---|---|---|---|---|',file=f)
+    for r in report:
+        print('|',r['round'],'|',r['word'],'|',r.get('count',0),'|',bool(r.get('detail')),'|',r.get('width',0),'|',bool(r.get('price_hints')),'|',r.get('registration','error'),'|',file=f)
+if not any(r.get('detail') for r in report):
+    raise SystemExit('No usable detail page')
