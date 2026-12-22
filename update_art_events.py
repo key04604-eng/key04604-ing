@@ -34,6 +34,9 @@ def normalize(a):
  info=re.sub(r'\s+|https?://\S+','',a['description'])
  if not a['url'] and (len(info)<40 or not (a['venue'] or a['location'] or '線上' in a['title'])): return False
  if a['city']=='未辨識' and re.search('線上活動|線上課程|線上 online',a['venue']+a['title'],re.I): a['city']='線上'
+ if re.search(r'線上\s*online|線上課程|線上活動|網路課程',a['title']+' '+a['venue'],re.I) and '課程' in a['title']:
+  if len(info)<40 or not any(re.search(pattern,a['title']+' '+info,re.I) for pattern in topics.values()): return False
+  a['kind']='學習與創作'; a['form']='課程'
  img=re.sub(r'^(?:https?://cloud\.culture\.tw)+(?=https?://)','',a.get('image') or '')
  a['image']=img if img.startswith('https://') else ''
  cost=re.search(r'學員負擔[：:]\s*([\d,.]+)',a['fee'])
