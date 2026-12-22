@@ -55,6 +55,12 @@ async def run():
                 await p.wait_for_function("""()=>Array.from(document.links).some(a=>a.hostname==='www.accupass.com' && /^[/]event[/][0-9]{10,}/.test(a.pathname))""",timeout=18000)
                 await asyncio.sleep(2)
                 keys=list(dict.fromkeys(m[1] for h in await links.evaluate_all('els=>els.map(a=>a.href)') if (m:=re.match(r'https://www\.accupass\.com/event/(\d+)(?:[/?#]|$)',h))))[:25]
+                # Some pages replace their initial DOM during hydration.
+                for delay in (3,6):
+                    if keys: break
+                    await asyncio.sleep(delay)
+                    paths=await p.evaluate("Array.from(document.links).filter(a=>a.hostname==='www.accupass.com').map(a=>a.pathname)")
+                    keys=list(dict.fromkeys(m[1] for h in paths if (m:=re.fullmatch(r'/event/(\d+)/?',h))))[:25]
                 byword[w]=keys
                 for k in keys: tags[k].append(w)
                 log('SEARCH',[w,keys])
@@ -77,6 +83,7 @@ async def run():
             if len(valid())>=150: break
             await asyncio.sleep(1)
         await browser.close()
+    print("Valid events",len(valid()),"queries",sum(bool(x) for x in byword.values()))
     if sum(bool(x) for x in byword.values())<12 or len(valid())<100:
         raise SystemExit('Incomplete scrape; leave published feed intact')
     rows=[]
