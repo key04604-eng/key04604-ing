@@ -1,0 +1,38 @@
+name: Art Radar data probe
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/art-radar-probe.yml'
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Inspect official JSON feeds
+        run: |
+          python - <<'PY'
+          import urllib.request,json
+          urls={
+            'culture':'https://cloud.culture.tw/frontsite/trans/SearchShowAction.do?method=doFindTypeJ&category=all',
+            'training':'https://apiservice.mol.gov.tw/OdService/download/A17000000J-000007-eqj',
+            'industry':'https://apiservice.mol.gov.tw/OdService/download/A17000000J-030190-Zee',
+            'taipei':'https://travel.taipei/open-api/zh-tw/Events/Activity?page=1'
+          }
+          for name,url in urls.items():
+            try:
+              req=urllib.request.Request(url,headers={'User-Agent':'ArtRadar/1.0','Accept':'application/json'})
+              with urllib.request.urlopen(req,timeout=45) as f: data=json.load(f)
+              if isinstance(data,dict):
+                print(name,'root keys',list(data))
+                data=next((v for v in data.values() if isinstance(v,list)),[])
+              print(name,'count',len(data))
+              if data and isinstance(data[0],dict):
+                print('keys',list(data[0]))
+                for k in data[0]:
+                  if any(x in k.lower() for x in ['date','period','name','title','fee','price','city','location','showinfo','category']):
+                    print(k,str(data[0][k])[:300])
+                print('nonempty counts',{k:sum(bool(x.get(k)) for x in data if isinstance(x,dict)) for k in data[0]})
+            except Exception as e: print(name,'ERROR',str(e))
+          PY
