@@ -1,0 +1,49 @@
+name: Public tool checks
+on:
+  push:
+    branches: ['test/accupass-20261222']
+    paths: ['.github/workflows/check-public-tools.yml']
+permissions: {}
+jobs:
+  pages:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - run: python3 -m pip install playwright==1.56.0
+      - run: |
+          python3 - <<'PY'
+          from playwright.sync_api import sync_playwright
+          with sync_playwright() as pw:
+              b=pw.chromium.launch(channel='chrome')
+              t=b.new_page(viewport={'width':390,'height':844})
+              t.set_default_timeout(12000)
+              t.on("pageerror",lambda e:print('ERROR',str(e)[:120]))
+              for name in ['index','weather','fortune','pomodoro','design-finder-v3','art-radar']:
+                  try:
+                      r=t.goto('https://key04604-eng.github.io/key04604-ing/'+name+'.html?check=1222olive',wait_until='domcontentloaded')
+                      t.wait_for_timeout(1100)
+                      print('PAGE',name,r.status,t.title(),t.evaluate('getComputedStyle(document.body).backgroundColor'))
+                      for w in [390,1280]:
+                          t.set_viewport_size({'width':w,'height':850})
+                          print('WIDTH',w,t.evaluate("document.documentElement.scrollWidth"),t.evaluate("[...document.querySelectorAll('main *')].filter(e=>e.getBoundingClientRect().right>innerWidth+3).slice(0,3).map(e=>e.className)"))
+                      if name=='index':
+                          print('PROFILE',t.locator('#about h3').all_inner_texts(),t.locator('figure img').evaluate('i=>i.naturalWidth'),t.locator('.tool-card').count())
+                      if name=='fortune':
+                          t.click('[data-aspect="工作"]')
+                          print('FORTUNE',t.locator('.aspect-btn.active').inner_text())
+                      if name=='pomodoro':
+                          t.click('[data-min="40"]')
+                          print('TIMER',t.inner_text('#timer'))
+                      if name=='art-radar':
+                          t.wait_for_selector('#cards article')
+                          print('TOTAL',t.inner_text('#status'))
+                          t.fill('#q','ACCUPASS')
+                          print('FILTER',t.inner_text('#status'),t.locator('#cards article').count())
+                          t.fill('#q','坂本龍一')
+                          print('SEARCH',t.inner_text('#status'))
+                          t.click('#reset')
+                          t.locator('#pins g[aria-label^="臺北市"]').click()
+                          print('MAP',t.inner_text('#selection'))
+                  except Exception as e: print('FAIL',name,str(e)[:160])
+              b.close()
+          PY
