@@ -375,6 +375,34 @@
         min-height:52px;
       }
     }
+  
+    /* Homepage palette */
+    :root{--ink:#2c382b;--leaf:#506040;--gold:#ffdf87;--stroke:#dce3d5;--mist:#f5f7f0;--panel:white;--white:var(--ink);--gray:#56614e;--mid:#788568}
+    html,body{background:#fff;color:var(--ink);font-family:"PingFang TC","Noto Sans TC",system-ui,sans-serif}
+    body *{box-shadow:none!important;text-shadow:none!important}
+    button,input{font-family:inherit}
+    .title{color:#424f34;letter-spacing:.035em;font-weight:800}
+    .title::before{content:"";display:inline-block;width:.32em;height:.32em;background:#f4c65d;border-radius:50%;margin-right:.35em;vertical-align:.18em}
+    .btn{border:1px solid var(--leaf);border-radius:28px;background:var(--leaf);color:white}
+    .btn:active:not(:disabled){background:#35442a;transform:translateY(1px)}
+    :focus-visible{outline:3px solid #b58b25;outline-offset:3px}
+    @media(hover:hover){.btn:hover:not(:disabled){color:var(--ink);background:var(--gold);border-color:#e8bd55}}
+
+    .machine{border:1px solid var(--stroke);background:var(--mist);border-radius:24px}
+    .pixel-line{height:4px;border:0;border-radius:8px;background:linear-gradient(90deg,var(--gold) 0 22%,#dce3d5 22%)}
+    .screen,.input,.choice,.player,.badge,.result,.slot{background:white;color:var(--ink);border:1px solid var(--stroke);border-radius:14px}
+    .screen{border-radius:18px}
+    .input{border-color:#bdc9b3;border-radius:10px}.input:focus{border-color:var(--leaf);outline:2px solid #f4cf76}
+    .btn.secondary{color:var(--leaf);background:white;border:1px solid #adbba1}
+    .divider:before,.divider:after{background:var(--stroke)}
+    .badge,.slot,.result{background:#fff5d6;border-color:#f5dc98}
+    .badge{border-radius:22px}.slot{border-radius:50%}
+    .player.me{border-color:var(--leaf);background:var(--mist)}
+    .choice{background:var(--mist);border-color:#cdd8bf}
+    .choice.selected,.choice.selected:disabled{background:var(--gold);border-color:#b18c31;color:#2c382b;opacity:1}
+    .status.error{background:#fff3e5;color:#883b22;border:1px solid #e7b994;border-radius:10px}
+    .footer-note{color:#59674e}
+    @media(hover:hover){.choice:hover:not(:disabled),.btn.secondary:hover:not(:disabled){background:#fff1be;color:var(--ink);border-color:#d6b452}}
   </style>
 </head>
 
