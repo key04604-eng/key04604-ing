@@ -52,19 +52,28 @@ def probe(page, word, row):
     row['date'] = next((s[:75] for s in body.splitlines() if 'GMT' in s and re.search(r'20\d\d',s)), '')
     row['place'] = next((s[:70] for s in body.splitlines() if re.search(r'[縣市].{1,5}[區鄉鎮市]|Online Event|線上活動',s)), '')
     row['detail'] = bool(title and row['date'] and row['place'] and urlsplit(page.url).path.rstrip('/')=='/event/'+key)
+    ticket = page.locator('a[href*="/eflow/ticket/"]').first
+    try:
+        ticket.wait_for(state='attached',timeout=7500)
+    except TimeoutError:
+        pass
     img = page.locator('img[alt="event-banner"],img[src*="/eventbanner/"]').first
     if img.count():
         try:
             page.wait_for_function("""() => Array.from(document.images).some(i => i.src.includes('/eventbanner/') && i.naturalWidth > 0)""",timeout=4000)
         except Exception:
             pass
-        row['width'] = img.evaluate('i=>i.naturalWidth')
-        row['cover'] = img.evaluate('i=>i.currentSrc || i.src').split('?')[0]
+        row['width'],row['cover'] = page.evaluate("""() => {
+          let pics = Array.from(document.images).filter(i=>i.src.includes('/eventbanner/'))
+          let best = pics.sort((a,b)=>b.naturalWidth-a.naturalWidth)[0]
+          return best ? [best.naturalWidth,best.src.split('?')[0]] : [0,'']
+        }""")
     # Price mentions are evidence only, not verified ticket prices.
     row['price_hints'] = [s.strip()[:90] for s in body.splitlines()
         if re.search(r'NT\$|TWD\s*\d|\d[\d,]*\s*元|免費入場|免費參加|免費報名|免票',s,re.I)][:3]
     ticket = page.locator('a[href*="/eflow/ticket/"]').first
     row['registration'] = 'no_link'
+    row['actions'] = page.locator('button,a').evaluate_all("""els=>els.map(e=>e.innerText.trim()).filter(t=>t.length<25 && /報名|售完|售票|購票|Register|Sold out|截止|結束/i.test(t)).slice(0,3)""")
     if not ticket.count():
         return
     target = urljoin(page.url,ticket.get_attribute('href'))
@@ -72,7 +81,7 @@ def probe(page, word, row):
         return
     row['ticket'] = target.split('?')[0]
     visit(page,target)
-    page.wait_for_timeout(2500)
+    page.wait_for_timeout(4000)
     path = urlsplit(page.url).path
     text = page.locator('body').inner_text()
     row['registration'] = ('back_to_event' if path.rstrip('/')=='/event/'+key else
