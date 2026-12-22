@@ -1,0 +1,57 @@
+name: Art Radar ACCUPASS
+on:
+  schedule:
+    - cron: '30 1 * * *'
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['collect_accupass.py', '.github/workflows/art-accupass.yml']
+permissions:
+  contents: read
+concurrency: art-accupass
+jobs:
+  read:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: python3 -m pip install playwright==1.56.0
+      - run: python3 collect_accupass.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: public-events
+          path: accupass.json
+          retention-days: 1
+  publish:
+    needs: read
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/download-artifact@v4
+        with:
+          name: public-events
+          path: incoming
+      - run: |
+          python3 - <<'PY'
+          import json,re
+          d=json.load(open('incoming/accupass.json'))
+          assert 80<=len(d['items'])<=375
+          assert all(re.fullmatch(r'https://www\.accupass\.com/event/\d+',x['url']) for x in d['items'])
+          json.dump(d,open('accupass.json','w'),ensure_ascii=False)
+          print('Validated',len(d['items']))
+          PY
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add accupass.json
+          if ! git diff --cached --quiet; then
+            git commit -m "Update Art Radar ACCUPASS feed"
+            git pull --rebase origin main
+            git push origin HEAD:main
+          fi
