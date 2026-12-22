@@ -1,0 +1,21 @@
+name: ACCUPASS isolated probe
+on:
+  push:
+    branches: ['test/accupass-20261222']
+    paths: ['.github/workflows/accupass-probe.yml', 'tests/accupass_probe.py']
+permissions:
+  contents: read
+jobs:
+  sample:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            tests/accupass_probe.py
+          sparse-checkout-cone-mode: false
+      - run: python3 -m pip install playwright==1.56.0
+      - name: Check public event pages twice
+        run: python3 tests/accupass_probe.py
