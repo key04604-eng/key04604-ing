@@ -1,4 +1,5 @@
 import json,re,urllib.request,datetime,html,hashlib
+from urllib.parse import urlsplit, urljoin
 from pathlib import Path
 today=datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=8))).date().isoformat()
 p=Path('art-events.json')
@@ -14,6 +15,34 @@ def dates(s):
 def url(s): return s if isinstance(s,str) and s.startswith(('https://','http://')) else ''
 topics={'藝術與設計':'藝術|設計|插畫|繪畫|美術|策展|版畫|雕塑|展覽','工藝與手作':'金工|珠寶|飾品|陶藝|陶瓷|木工|皮革|手作|工藝|編織|花藝|琺瑯|蠟雕','數位媒體與科技':'動畫|3D|建模|數位媒體|互動設計|虛擬實境|生成式|多媒體|網頁設計','攝影與影音':'攝影|影音|剪輯|影像|影片製作','人文與文化':'文化|文學|歷史|走讀|閱讀|講座','音樂與表演':'音樂|戲劇|舞蹈|表演|演唱','市集與生活風格':'市集|文創市集','戶外與地方探索':'地景|踏青|戶外|走讀','設計與專業發展':'服務設計|使用者研究|設計思考|品牌|策展|創意企劃'}
 tags={'互動體驗':'互動|體感|感應裝置','沉浸式體驗':r'沉浸|虛擬實境|擴增實境|\bVR\b|\bAR\b|\bXR\b|環景','動手創作':'手作|實作|工作坊|DIY','散步探索':'走讀|地景|戶外','親子同遊':'親子|兒童','雨天備案':'室內','晴日出遊':'戶外|露天','戶外踏青':'戶外|地景|步道','約會提案':'雙人|情侶','尋找創作靈感':'藝術|設計|創作','夜間出遊':'夜間|夜遊','城市漫遊':'走讀|城市探索'}
+def detail(link):
+ link=clean(link)
+ try:
+  u=urlsplit(link)
+  if u.scheme not in ('https','http') or not u.hostname or u.username or re.search(r'\s',u.netloc): return ''
+  path=u.path.strip('/').lower()
+  if re.search(r'(^|\.)kktix\.(com|cc)$',u.hostname):
+   return link if re.match(r'^events/[^/]+',path) else ''
+  if not path and not re.search(r'(?:^|&)(?:id|eventid|uid|p)=.+|^,\d+',u.query,re.I): return ''
+  if re.fullmatch(r'(?:(?:zh-tw|tw|en|zh|ch)/?)?(?:home|index(?:\.\w+)?)?',path) and not u.query: return ''
+  if path.endswith('index.init.ctr') or path in ('portfolio','events','program','activity','news'): return ''
+  return link
+ except ValueError: return ''
+
+def normalize(a):
+ a['url']=detail(a['url'])
+ info=re.sub(r'\s+|https?://\S+','',a['description'])
+ if not a['url'] and (len(info)<40 or not (a['venue'] or a['location'] or '線上' in a['title'])): return False
+ if a['city']=='未辨識' and re.search('線上活動|線上課程|線上 online',a['venue']+a['title'],re.I): a['city']='線上'
+ img=re.sub(r'^(?:https?://cloud\.culture\.tw)+(?=https?://)','',a.get('image') or '')
+ a['image']=img if img.startswith('https://') else ''
+ cost=re.search(r'學員負擔[：:]\s*([\d,.]+)',a['fee'])
+ if cost and re.fullmatch(r'0+(?:\.0+)?',cost[1]):
+  a['fee_status']='政府補助' if '政府負擔' in a['fee'] else '免費'
+ if '付費課程' in a['title'] and a['fee_status']=='免費':
+  a['fee_status']='付費'; a['fee']='付費，金額請洽主辦方'
+ return True
+
 def make(source,title,desc,loc,venue,start,end,fee,link,kind,form,reg='',image='',district='',category='',hours='',organizer=''):
  title=clean(title); desc=clean(desc); loc=clean(loc).replace('台','臺'); ds=dates(start); de=dates(end)
  if not title or not ds or not de or de[-1]<today: return
@@ -46,13 +75,13 @@ for source,u in sources.items():
     form={'7':'講座','19':'課程','6':'展覽','1':'表演','2':'表演','3':'表演'}.get(cat,'活動')
     for s in x.get('showInfo') or [{}]:
      fee=s.get('price') or ('付費，金額未提供' if s.get('onSales')=='Y' else '')
-     a=make(source,x.get('title'),x.get('descriptionFilterHtml'),s.get('location'),s.get('locationName') or '',x.get('startDate'),x.get('endDate'),fee,x.get('sourceWebPromote') or x.get('webSales'),kind,form,image=x.get('imageUrl'),category=cat)
+     a=make(source,x.get('title'),x.get('descriptionFilterHtml'),s.get('location'),s.get('locationName') or '',x.get('startDate'),x.get('endDate'),fee,detail(x.get('webSales')) or detail(x.get('sourceWebPromote')),kind,form,image=urljoin('https://cloud.culture.tw/',x['imageUrl']) if x.get('imageUrl') else '',category=cat)
      if a: batch.append(a)
    elif source=='勞動部職前訓練':
     a=make(source,x.get('課程名稱'),x.get('課程內容'),' '.join(str(x.get(k) or '') for k in ['訓練縣市','訓練區域','訓練地址']),x.get('訓練單位名稱') or '',x.get('訓練期間'),x.get('訓練期間'),x.get('經費'),x.get('網址'),'學習與創作','職業訓練',x.get('報名期間'),district=x.get('訓練區域'),hours=x.get('訓練時數'))
     if a: batch.append(a)
    else:
-    a=make(source,x.get('title'),x.get('description'),'臺北市'+str(x.get('address') or ''),'',x.get('begin'),x.get('end'),x.get('ticket'),x.get('url'),'藝文探索','活動',district=x.get('distric'))
+    a=make(source,x.get('title'),x.get('description'),'臺北市'+str(x.get('address') or ''),'',x.get('begin'),x.get('end'),x.get('ticket'),x.get('url'),'藝文探索','活動',district=x.get('distric'),image=next((i.get('src') for i in x.get('images') or [] if isinstance(i,dict) and i.get('src')),''))
     if a: batch.append(a)
   if not batch: raise ValueError('no usable records')
   items+=batch; report[source]={'raw':len(raw),'usable':len(batch),'status':'ok'}
@@ -61,9 +90,11 @@ for source,u in sources.items():
   items+=fallback; report[source]={'status':'stale','error':str(e),'usable':len(fallback)}
 unique={}
 for a in items:
+ if not normalize(a): continue
  key=(re.sub(r'\s+','',a['title']),a['city'],a['start'],a['venue'])
- if key not in unique: unique[key]=a
+ if key not in unique or (a['url'] and not unique[key]['url']): unique[key]=a
 items=sorted(unique.values(),key=lambda x:(x['start'],x['title']))
+for source in report: report[source]['usable']=sum(a['source']==source for a in items)
 print(json.dumps(report,ensure_ascii=False), 'total',len(items))
 if not items: raise SystemExit('No usable data; previous file preserved')
 p.write_text(json.dumps({'updated_at':datetime.datetime.now(datetime.timezone.utc).isoformat(),'sources':report,'items':items},ensure_ascii=False),encoding='utf-8')
