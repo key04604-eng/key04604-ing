@@ -20,7 +20,7 @@ jobs:
               t.on("pageerror",lambda e:print('ERROR',str(e)[:120]))
               for name in ['index','weather','fortune','pomodoro','design-finder-v3','art-radar']:
                   try:
-                      r=t.goto('https://key04604-eng.github.io/key04604-ing/'+name+'.html?check=1222olive',wait_until='domcontentloaded')
+                      r=t.goto('https://key04604-eng.github.io/key04604-ing/'+name+'.html?check=1222feed',wait_until='domcontentloaded')
                       t.wait_for_timeout(1100)
                       print('PAGE',name,r.status,t.title(),t.evaluate('getComputedStyle(document.body).backgroundColor'))
                       for w in [390,1280]:
@@ -38,9 +38,17 @@ jobs:
                           t.wait_for_selector('#cards article')
                           print('TOTAL',t.inner_text('#status'))
                           t.fill('#q','ACCUPASS')
-                          print('FILTER',t.inner_text('#status'),t.locator('#cards article').count())
+                          t.wait_for_selector('#cards article img',state="attached")
+                          t.locator('#cards article img').first.scroll_into_view_if_needed()
+                          t.wait_for_timeout(1500)
+                          print('FILTER',t.inner_text('#status').replace(chr(10),' '),t.locator('#cards article').count(),t.locator('#cards article img').first.evaluate('i=>i.naturalWidth'))
+                          assert t.locator('#cards a[href*="accupass.com/event/"]').count()>0
+                          t.locator('#cards article button').first.click()
+                          t.check('#saved')
+                          print("SAVED",t.locator('#cards article').count())
+                          t.uncheck('#saved')
                           t.fill('#q','坂本龍一')
-                          print('SEARCH',t.inner_text('#status'))
+                          print('SEARCH',t.inner_text('#status').replace(chr(10),' '))
                           t.click('#reset')
                           t.locator('#pins g[aria-label^="臺北市"]').click()
                           print('MAP',t.inner_text('#selection'))
