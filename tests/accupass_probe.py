@@ -5,12 +5,25 @@ from playwright.sync_api import sync_playwright, TimeoutError
 
 origin = 'https://www.accupass.com'
 words = ['金工', '插畫', '設計講座', '沉浸式']
+import subprocess, sys
+if len(sys.argv)==1:
+    results=[]
+    for word in words:
+        try:
+            result=subprocess.run([sys.executable, __file__, word],timeout=95)
+            results.append(result.returncode)
+        except subprocess.TimeoutExpired:
+            print('TIMEOUT',word,flush=True)
+            results.append(124)
+    print("RESULTS",results,flush=True)
+    sys.exit(int(any(results)))
+words=[sys.argv[1]]
 previous = {}
 report = []
 
 def visit(page, url):
     time.sleep(1)
-    response = page.goto(url, wait_until='domcontentloaded', timeout=25000)
+    response = page.goto(url, wait_until='domcontentloaded', timeout=12000)
     if response and response.status in (403,429):
         raise SystemExit(f'Stopped: HTTP {response.status}')
     if not response or response.status >= 400:
@@ -19,7 +32,7 @@ def visit(page, url):
 def probe(page, word, row):
     visit(page, origin+'/search?q='+quote(word))
     links = page.locator('a[href*="/event/"]')
-    links.first.wait_for(state='attached', timeout=16000)
+    links.first.wait_for(state='attached', timeout=10000)
     ids = list(dict.fromkeys(m[1] for href in links.evaluate_all('els=>els.map(a=>a.href)')
                              if (m:=re.match(r'https://www\.accupass\.com/event/(\d+)(?:[?#/]|$)',href))))
     row['count'] = len(ids)
@@ -42,7 +55,7 @@ def probe(page, word, row):
     img = page.locator('img[alt="event-banner"],img[src*="/eventbanner/"]').first
     if img.count():
         try:
-            img.evaluate('i=>i.decode()', timeout=5000)
+            page.wait_for_function("""() => Array.from(document.images).some(i => i.src.includes('/eventbanner/') && i.naturalWidth > 0)""",timeout=4000)
         except Exception:
             pass
         row['width'] = img.evaluate('i=>i.naturalWidth')
@@ -73,18 +86,21 @@ with sync_playwright() as pw:
         context = browser.new_context(locale='zh-TW',timezone_id='Asia/Taipei')
         for word in words:
             page = context.new_page()
+            page.set_default_timeout(7000)
+            page.on('dialog',lambda d:d.dismiss())
+            print('START',word,n,flush=True)
             row = {'round':n,'word':word}
             try:
                 probe(page,word,row)
             except Exception as e:
                 row['error'] = type(e).__name__+' '+str(e).splitlines()[0][:100]
             finally:
-                page.close()
                 report.append(row)
                 print('SAMPLE',json.dumps(row,ensure_ascii=False),flush=True)
+                page.close()
         context.close()
         if n == 1:
-            time.sleep(12)
+            time.sleep(3)
     browser.close()
 
 with open(os.environ['GITHUB_STEP_SUMMARY'],'a') as f:
@@ -92,5 +108,5 @@ with open(os.environ['GITHUB_STEP_SUMMARY'],'a') as f:
     print('|輪次|關鍵字|搜尋筆數|同場活動可讀|封面寬度|有金額或免費線索|選票連結落點|\n|---|---|---|---|---|---|---|',file=f)
     for r in report:
         print('|',r['round'],'|',r['word'],'|',r.get('count',0),'|',bool(r.get('detail')),'|',r.get('width',0),'|',bool(r.get('price_hints')),'|',r.get('registration','error'),'|',file=f)
-if not any(r.get('detail') for r in report):
-    raise SystemExit('No usable detail page')
+if not all(r.get("detail") and not r.get("error") for r in report):
+    raise SystemExit('Incomplete sample')
