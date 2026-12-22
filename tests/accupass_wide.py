@@ -51,9 +51,12 @@ async def extract(p,i,r):
     if not dates or not dates[0][0]: raise ValueError('date')
     y,m,d=dates[-1]
     end=datetime.date(int(y or dates[0][0]),int(m),int(d))
-    place=next((s.strip()[:65] for s in body.splitlines() if re.search(r'[縣市].{1,5}[區鄉鎮市]|Online Event|線上活動',s)), '')
+    place=next((s.strip()[:65] for s in body.splitlines() if len(s)<100 and re.search(r'^[台臺灣 ]{0,4}.{1,4}[縣市].{1,5}[區鄉鎮市]|^Online Event$|^線上活動$',s.strip())), '')
     if not title or urlsplit(p.url).path.rstrip('/')!='/event/'+i: raise ValueError('not detail')
     r.update(title=title[:110],end=str(end),place=place,expired=end<today)
+    try:
+        await p.wait_for_function("""()=>Array.from(document.images).some(a=>a.src.includes('/eventbanner/') && a.naturalWidth>=500)""",timeout=5500)
+    except Exception: pass
     pic=await p.evaluate("""()=>Array.from(document.images).filter(a=>a.src.includes('/eventbanner/')).map(a=>[a.naturalWidth,a.src.split('?')[0]]).sort((a,b)=>b[0]-a[0])[0]""")
     r['image']=pic or [0,'']
     prices=[s.strip()[:90] for s in body.splitlines() if re.search(r'(?:NT\$|TWD|新台幣)\s*[\d,]+|\d[\d,]*\s*元|免費入場|免費參加|免費報名|免票',s,re.I)]
@@ -78,15 +81,15 @@ async def run():
         browser=await pw.chromium.launch(channel='chrome')
         ctx=await browser.new_context(locale='zh-TW',timezone_id='Asia/Taipei')
         ctx.set_default_timeout(7000)
-        await labor(ctx)
+        # The separate labor sample has already run.
         byword={}; tags=defaultdict(list)
         for w in words:
             p=await ctx.new_page()
             try:
                 await visit(p,origin+'/search?q='+quote(w))
                 links=p.locator('a[href*="/event/"]')
-                await links.first.wait_for(state='attached',timeout=12000)
-                await asyncio.sleep(1)
+                await p.wait_for_function("""()=>Array.from(document.links).some(a=>a.hostname==='www.accupass.com' && /^[/]event[/][0-9]{10,}/.test(a.pathname))""",timeout=18000)
+                await asyncio.sleep(2)
                 keys=list(dict.fromkeys(m[1] for h in await links.evaluate_all('els=>els.map(a=>a.href)') if (m:=re.match(r'https://www\.accupass\.com/event/(\d+)(?:[/?#]|$)',h))))[:25]
                 byword[w]=keys
                 for k in keys: tags[k].append(w)
