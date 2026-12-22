@@ -79,7 +79,9 @@ for source,u in sources.items():
     for s in x.get('showInfo') or [{}]:
      fee=s.get('price') or ('付費，金額未提供' if s.get('onSales')=='Y' else '')
      a=make(source,x.get('title'),x.get('descriptionFilterHtml'),s.get('location'),s.get('locationName') or '',x.get('startDate'),x.get('endDate'),fee,detail(x.get('webSales')) or detail(x.get('sourceWebPromote')),kind,form,image=urljoin('https://cloud.culture.tw/',x['imageUrl']) if x.get('imageUrl') else '',category=cat)
-     if a: batch.append(a)
+     if a:
+      a['_links']=[x.get('sourceWebPromote'),x.get('webSales')]
+      batch.append(a)
    elif source=='勞動部職前訓練':
     a=make(source,x.get('課程名稱'),x.get('課程內容'),' '.join(str(x.get(k) or '') for k in ['訓練縣市','訓練區域','訓練地址']),x.get('訓練單位名稱') or '',x.get('訓練期間'),x.get('訓練期間'),x.get('經費'),x.get('網址'),'學習與創作','職業訓練',x.get('報名期間'),district=x.get('訓練區域'),hours=x.get('訓練時數'))
     if a: batch.append(a)
@@ -91,12 +93,95 @@ for source,u in sources.items():
  except Exception as e:
   fallback=[x for x in old.get('items',[]) if x['source']==source and x['end']>=today]
   items+=fallback; report[source]={'status':'stale','error':str(e),'usable':len(fallback)}
-unique={}
-for a in items:
- if not normalize(a): continue
- key=(re.sub(r'\s+','',a['title']),a['city'],a['start'],a['venue'])
- if key not in unique or (a['url'] and not unique[key]['url']): unique[key]=a
-items=sorted(unique.values(),key=lambda x:(x['start'],x['title']))
+import unicodedata, socket, ipaddress, threading, time
+from concurrent.futures import ThreadPoolExecutor
+from collections import defaultdict
+
+def canonical(s):
+ return re.sub(r'[\W_]+','',unicodedata.normalize('NFKC',s).lower().replace('台','臺'))
+
+def group_events(records):
+ groups=defaultdict(list)
+ for a in sorted(records,key=lambda a:(a['start'],a['source']!='臺北旅遊網')):
+  if not normalize(a): continue
+  title=canonical(a['title'])
+  urls=[detail(u) for u in [a['url'],a.get('alternate',''),*a.pop('_links',[])]]
+  if title=='坂本龍一觀音聽時' and a['city']=='臺北市' and '2026-10-31'<=a['end'] and a['start']<='2027-03-14':
+   a.update(start='2026-10-31',end='2027-03-14',form='展覽',venue='臺北市立美術館')
+   urls.insert(0,'https://www.tfam.museum/Exhibition/Exhibition_Special.aspx?ddlLang=zh-tw&id=817')
+  a.pop('alternate',None)
+  urls=list(dict.fromkeys(filter(None,urls)))
+  bucket=groups[title or a['id'],a['city'],a['kind']]
+  for b in bucket:
+   if b['end']<a['start']: continue
+   if a['venue'] and b['venue'] and canonical(a['venue'])!=canonical(b['venue']): continue
+   if a['district'] and b['district'] and a['district']!=b['district']: continue
+   if a['start']!=b['start'] and (a['source']==b['source'] or a['kind']=='學習與創作'): continue
+   if a['city'] in ('未辨識','線上') and a['id']!=b['id']: continue
+   b['end']=max(b['end'],a['end'])
+   for k in ['venue','district','image','registration','reg_start','reg_end','hours']:
+    b[k]=b[k] or a[k]
+   for k in ['location','description']:
+    b[k]=max([b[k],a[k]],key=len)
+   if not b['fee']: b['fee'],b['fee_status']=a['fee'],a['fee_status']
+   for k in ['topics','tags','aliases','providers','_links']:
+    vals={'aliases':[a['id'],*a.get('aliases',[])],'providers':a.get('providers',[a['source']]),'_links':urls}.get(k,a.get(k,[]))
+    b[k]=list(dict.fromkeys(b[k]+vals))
+   break
+  else:
+   a.update(_links=urls,aliases=a.get('aliases',[]),providers=a.get('providers',[a['source']]))
+   bucket.append(a)
+ return [a for bucket in groups.values() for a in bucket]
+
+def safe(u):
+ if not detail(u): raise ValueError('not a detail page')
+ parsed=urlsplit(u)
+ if parsed.port not in (None,80,443) or any(not ipaddress.ip_address(r[4][0]).is_global for r in socket.getaddrinfo(parsed.hostname,443)):
+  raise ValueError('invalid host')
+class Redirect(urllib.request.HTTPRedirectHandler):
+ def redirect_request(self,req,fp,code,msg,headers,newurl):
+  safe(newurl)
+  return super().redirect_request(req,fp,code,msg,headers,newurl)
+
+limits=defaultdict(lambda:threading.Semaphore(3))
+def inspect_link(u):
+ try:
+  with limits[urlsplit(u).hostname]:
+   safe(u)
+   req=urllib.request.Request(u,headers={'User-Agent':'ArtRadar/1.1 (+https://key04604-eng.github.io/key04604-ing/art-radar.html)'})
+   time.sleep(.25)
+   with urllib.request.build_opener(Redirect).open(req,timeout=10) as res:
+    if not detail(res.url) or res.status!=200 or 'html' not in res.headers.get_content_type(): return ''
+    raw=res.read(1800000)
+    body=raw.decode(res.headers.get_content_charset() or ('big5' if b'big5' in raw[:3000].lower() else 'utf8'),'ignore')
+   body=re.sub(r'(?is)<(script|style|head|noscript|nav|footer)\b[^>]*>.*?</\1\s*>|<!--.*?-->',' ',body)
+   visible=canonical(clean(body))
+   if len(visible)<65 or re.search('查無此活動|活動不存在|找不到您所|您瀏覽的頁面不存在|找不到網頁|404notfound|pagenotfound|accessdenied',visible): return ''
+   return visible
+ except Exception: return ''
+
+def relevant(title,body):
+ t=canonical(title)
+ if not t or not body: return False
+ if t in body:return True
+ grams={t[i:i+4] for i in range(len(t)-3) if not t[i:i+4].isdigit()}
+ return len(grams)>=3 and sum(g in body for g in grams)>=len(grams)*.45
+
+def verified(records):
+ urls=list(dict.fromkeys(u for a in records for u in a['_links']))
+ print('Checking',len(urls),'unique pages',flush=True)
+ with ThreadPoolExecutor(max_workers=12) as pool:
+  pages=dict(zip(urls,pool.map(inspect_link,urls)))
+ for a in records:
+  good=[u for u in a.pop('_links') if relevant(a['title'],pages[u])]
+  if not good: continue
+  a['url']=good[0]
+  if len(good)>1:
+   a['alternate']=next((u for u in good[1:] if urlsplit(u).hostname in ('www.opentix.life','ticket.com.tw','kktix.com')),good[1])
+  a['aliases']=[i for i in a['aliases'] if i!=a['id']]
+  yield a
+
+items=sorted(verified(group_events(items)),key=lambda x:(x['start'],x['title']))
 for source in report: report[source]['usable']=sum(a['source']==source for a in items)
 print(json.dumps(report,ensure_ascii=False), 'total',len(items))
 if not items: raise SystemExit('No usable data; previous file preserved')
