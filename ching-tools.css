@@ -1,0 +1,35 @@
+:root{--cream:#fafbf7;--paper:#fff;--ink:#303c2b;--brick:#52623f;--blue:#63764c;--olive:#566640;--brown:#6c724a;--note:#ffdf87;--muted:#626c59;--line:#dce3d5;--shadow:transparent;--soft-blue:#fff5d5;--soft-olive:#eef3e7}
+html body{background:#fafbf7;color:var(--ink);font-family:"PingFang TC","Noto Sans TC",system-ui,sans-serif}
+body::before{display:none}
+body h1{font-size:clamp(36px,5.6vw,66px);line-height:1.14;letter-spacing:-.035em;color:#435335}
+body h2,body h3,.timer,.fortune-level,.temp{color:#425335}
+body :is(.panel,.stat,.fortune-box,.ask-panel,.rec-card,.quote-card,.hero-copy,.current-card,.advice-card,.day-card,.card,.day,.note,.notice,#filters,#atlas){background:white;clip-path:none;border:1px solid var(--line);border-radius:18px;box-shadow:none;transform:none}
+body :is(.home-link,.home,.back,.brand,button,.eyebrow,.meta-chip,.tag,.badge,.jump a,.cover,.chip){box-shadow:none;transform:none;border-radius:30px}
+body :is(.home-link,.home,.back,.chip,.aspect-btn,.ghost-btn,.redraw-btn,.ghost,button){background:white;color:#425335;border:1px solid #cad4c0}
+body :is(.primary,.loc-btn,.draw-btn,.active,button[aria-pressed=true],.chip.active,.aspect-btn.active){color:white;background:#50613c;border-color:#50613c}
+body :is(.secondary,.quote-card,.note,.badge,.eyebrow,.day-card.today,.notice,.meta-chip){background:#fff1be;color:#39462e;border-color:#f4dc8f}
+body :is(.eyebrow,.secondary){background:#ffdf87}
+body :is(.eyebrow,header small){display:inline-block;background:#ffdf87;padding:6px 13px;letter-spacing:.09em;font-size:12px;color:#3b452e;border-radius:30px;font-weight:700}
+body :is(.tag,.cover,.track,.preview){background:#ecf1e5;color:#495939}
+body :is(.hero-copy,.current-card,.quote-card,.day-card,.advice-card,.rec-card){transform:none!important}
+body .current-card{background:#edf3e5}
+body .brand,body nav>span,body.art>main>a:first-child{display:inline-flex;align-items:center;gap:9px;border:0;font-weight:750;text-decoration:none;color:#445335}
+body .brand:before,body nav>span:before,body.art>main>a:first-child:before{content:"";width:31px;height:31px;background:url(favicon.png) center/contain no-repeat;flex:none}
+body .section-title:after{background:#ffe9a8}
+body .field input,body input:not([type=checkbox]),body select{background:white;border:1px solid #cad4c0;color:#303c2b;border-radius:11px;box-shadow:none;min-width:0}
+body .field input{max-width:100%}
+body button:hover:not(:disabled),body .jump a:hover{color:#35422a;background:#ffdf87;border-color:#ebca6c}
+body .muted,body .status,body .rec-note{color:#59674e}
+body .timer{font-variant-numeric:tabular-nums;letter-spacing:-.035em}
+body .jump a{background:#edf2e4;border:0;color:#445335;text-decoration:none;padding:7px 15px}
+body #intro{background:#edf2e4}body #intro header{background:transparent}
+body #atlas g[aria-pressed=true] rect{fill:#ffdf87}body #atlas g[aria-pressed=true] text{fill:#32402b}body #atlas g[aria-pressed=true] circle{fill:#d69c14}
+body #atlas g[role]:hover text{fill:#263422}body #atlas g[role]:hover rect{fill:#ffe7a2}
+body .fee{color:#526039}body .links a{font-weight:650;text-underline-offset:4px}
+body .poster,body .preview{border-radius:11px}
+body .cover{padding:6px 12px;display:table}
+body .fortune-symbol{background:#546442;color:#ffe18e}
+body .fill{background:#6b794e}
+body .delete{background:none;border:0}
+body :focus-visible{outline:3px solid #918038;outline-offset:3px}
+@media(max-width:640px){body .panel,body .hero-copy,body .current-card{padding:18px}body .timer{font-size:clamp(44px,14vw,68px)}body .wrap{width:calc(100% - 28px)}body nav>span{font-size:12px}body input:not([type=checkbox]),body select{font-size:16px}body .jump{display:flex;flex-wrap:wrap;gap:6px}body .jump a{font-size:13px;padding:7px 10px}}

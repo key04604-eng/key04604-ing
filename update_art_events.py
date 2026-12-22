@@ -65,7 +65,7 @@ def make(source,title,desc,loc,venue,start,end,fee,link,kind,form,reg='',image='
 def fetch(u):
  req=urllib.request.Request(u,headers={'User-Agent':'ArtRadar/1.0','Accept':'application/json'})
  with urllib.request.urlopen(req,timeout=60) as f: return json.load(f)
-sources={'文化部':'https://cloud.culture.tw/frontsite/trans/SearchShowAction.do?method=doFindTypeJ&category=all','勞動部職前訓練':'https://apiservice.mol.gov.tw/OdService/download/A17000000J-000007-eqj','臺北旅遊網':'https://travel.taipei/open-api/zh-tw/Events/Activity?page=1'}
+sources={'文化部':'https://cloud.culture.tw/frontsite/trans/SearchShowAction.do?method=doFindTypeJ&category=all','臺北旅遊網':'https://travel.taipei/open-api/zh-tw/Events/Activity?page=1'}
 items=[]; report={}
 for source,u in sources.items():
  try:
@@ -82,9 +82,6 @@ for source,u in sources.items():
      if a:
       a['_links']=[x.get('sourceWebPromote'),x.get('webSales')]
       batch.append(a)
-   elif source=='勞動部職前訓練':
-    a=make(source,x.get('課程名稱'),x.get('課程內容'),' '.join(str(x.get(k) or '') for k in ['訓練縣市','訓練區域','訓練地址']),x.get('訓練單位名稱') or '',x.get('訓練期間'),x.get('訓練期間'),x.get('經費'),x.get('網址'),'學習與創作','職業訓練',x.get('報名期間'),district=x.get('訓練區域'),hours=x.get('訓練時數'))
-    if a: batch.append(a)
    else:
     a=make(source,x.get('title'),x.get('description'),'臺北市'+str(x.get('address') or ''),'',x.get('begin'),x.get('end'),x.get('ticket'),x.get('url'),'藝文探索','活動',district=x.get('distric'),image=next((i.get('src') for i in x.get('images') or [] if isinstance(i,dict) and i.get('src')),''))
     if a: batch.append(a)
