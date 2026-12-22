@@ -1,0 +1,33 @@
+name: Update Art Radar
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '30 1 * * *'
+  push:
+    paths:
+      - 'update_art_events.py'
+      - '.github/workflows/update-art-events.yml'
+permissions:
+  contents: write
+concurrency:
+  group: art-radar-data
+  cancel-in-progress: false
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch and validate
+        run: |
+          python3 update_art_events.py
+          python3 -c "import json; d=json.load(open('art-events.json')); assert d['items']; print('Validated',len(d['items']))"
+      - name: Commit data
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add art-events.json
+          if ! git diff --cached --quiet; then
+            git commit -m "Refresh Art Radar data"
+            git pull --rebase origin main
+            git push origin HEAD:main
+          fi
