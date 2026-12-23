@@ -370,6 +370,11 @@
     @media (prefers-reduced-motion: reduce) {
       .fortune-symbol.spinning { animation: none; }
     }
+    .star-links{text-align:center;margin:32px auto 0}
+    .star-links h2{font-size:1.08rem;color:#506040;margin:0}
+    .star-links .share-row{margin-top:12px}
+    .star-links a.ghost-btn{font-size:.94rem;display:inline-flex;align-items:center;justify-content:center}
+    .star-links a:is(:hover,:focus-visible){text-decoration:underline}
   </style>
 <link rel="stylesheet" href="ching-tools.css?v=1222"></head>
 
@@ -458,6 +463,14 @@
       <button class="ghost-btn" id="copyBtn" type="button">複製今日結果</button>
       <button class="ghost-btn" id="shareBtn" type="button">分享今日運勢</button>
     </div>
+
+    <nav class="star-links" aria-label="星座運勢延伸閱讀">
+      <h2>還想看看星座運勢？</h2>
+      <div class="share-row">
+        <a class="ghost-btn" href="https://m.click108.com.tw/astro/index.php" target="_blank" rel="noopener noreferrer">今日運勢｜科技紫微網 ↗</a>
+        <a class="ghost-btn" href="https://www.youtube.com/channel/UCK7LdglLCApOTaylxX8hW2Q" target="_blank" rel="noopener noreferrer">唐綺陽｜星座週報與影片 ↗</a>
+      </div>
+    </nav>
 
     <div class="notice">
       本工具為輕鬆娛樂用途，籤運與推薦皆為隨機生成，不代表實際預測、醫療、財務或其他專業建議。
@@ -674,19 +687,364 @@
         }).format(new Date());
       }
 
-      function pick(list) {
-        return list[Math.floor(Math.random() * list.length)];
+      // 延伸原有清單，保留舊籤的等級與符號。
+      const extra = {
+  "工作": {
+    "f": [
+      [
+        "交出一個看得見的版本",
+        "把手上的構想整理成一張圖或三句話，找一位同伴看看。你想確認的地方，記得圈出來。"
+      ],
+      [
+        "把會議變短一點",
+        "開會前先寫下今天要做的決定，散會前再對一次誰接手下一步。"
+      ],
+      [
+        "把經驗留給明天",
+        "把今天重複做的步驟存成範本。下次用上的時候，你會感謝自己。"
+      ],
+      [
+        "先確認彼此想像的成品",
+        "找一個參考案例，問對方最想保留哪個部分。這句話能省下不少來回。"
+      ],
+      [
+        "替交件留點空白",
+        "排進度時，先把最後一段時間留給檢查檔案、權限和附件。"
+      ],
+      [
+        "把角色對調一次",
+        "假裝你是第一次收到這份資料的人，找出第一個看不懂的地方，從那裡改起。"
+      ]
+    ],
+    "q": [
+      "「把做完的事情也寫下來。」",
+      "「一封寫清楚的信，能省下明天的一場會。」",
+      "「你可以說「我確認一下再回覆」。」",
+      "「問得具體，別人就更容易幫上忙。」",
+      "「收工前，替明天的自己留一張接手紙條。」",
+      "「今天有哪個步驟，值得下次直接省掉？」",
+      "「不用每則訊息都搶第一個回。」"
+    ],
+    "m": [
+      [
+        "Stray Kids — My Pace",
+        "通勤時聽，把腳步調回自己的速度。"
+      ],
+      [
+        "盧廣仲 — 早安晨之美",
+        "用早餐店般的熱鬧開工。"
+      ],
+      [
+        "Dua Lipa — Levitating",
+        "整理檔案時，讓貝斯陪你一路分類。"
+      ],
+      [
+        "告五人 — 帶我去找夜生活",
+        "當作下班鈴聲，關掉最後一個工作視窗。"
+      ],
+      [
+        "椎名林檎 — 丸ノ内サディスティック",
+        "準備提案前，借一點俐落的節奏。"
+      ]
+    ]
+  },
+  "戀愛": {
+    "f": [
+      [
+        "邀請有了具體的形狀",
+        "想見面就提出一個地點和時間，也留給對方自在婉拒的空間。"
+      ],
+      [
+        "說出你記得的小事",
+        "提起對方曾分享的一件近況，問問後來怎麼了。讓話題從那裡自然展開。"
+      ],
+      [
+        "交換一首歌",
+        "傳一首讓你想到對方的歌，附上你喜歡的那幾秒。"
+      ],
+      [
+        "先弄懂自己的期待",
+        "想像一個讓你舒服的週末。你期待的是一起出門、安靜陪伴，還是各自有空間？"
+      ],
+      [
+        "文字有時少了語氣",
+        "遇到難以理解的訊息，先問一句「你剛才的意思是？」再決定怎麼回。"
+      ],
+      [
+        "把熟悉的約會換個玩法",
+        "各自選一個想去的地方，輪流帶路。一個人也可以沿著新路線散步。"
+      ]
+    ],
+    "q": [
+      "「喜歡可以說得很小聲。」",
+      "「真正舒服的沉默，兩個人都能自在呼吸。」",
+      "「你的週末，也值得留給自己。」",
+      "「記得一個小細節，也是一種溫柔。」",
+      "「想念的時候，可以先寫下來。」",
+      "「一句「今天過得如何」也能開啟很長的故事。」",
+      "「合適的距離，可以一起商量。」"
+    ],
+    "m": [
+      [
+        "陳綺貞 — 旅行的意義",
+        "適合在回家路上，想想兩個人各自的風景。"
+      ],
+      [
+        "DAY6 — You Were Beautiful",
+        "給偶爾想起舊時光的那個傍晚。"
+      ],
+      [
+        "方大同 — 特別的人",
+        "想起某個人的小習慣時，把這首留給他。"
+      ],
+      [
+        "Taylor Swift — Lover",
+        "晚餐收好後，在客廳慢慢跳一支舞。"
+      ],
+      [
+        "宇多田光 — First Love",
+        "讓鋼琴陪你翻一翻以前的照片。"
+      ]
+    ]
+  },
+  "學業": {
+    "f": [
+      [
+        "輪到你當小老師",
+        "試著用三分鐘教會朋友一個概念。對方追問的地方，正好值得再讀一次。"
+      ],
+      [
+        "找出兩篇文章的分歧",
+        "把兩位作者對同一個問題的回答並排寫下來，圈出他們用的證據。"
+      ],
+      [
+        "錯題藏著下一步",
+        "挑一道做錯的題目，寫下當時怎麼想，再標出推理從哪一步走偏。"
+      ],
+      [
+        "先帶著問題讀",
+        "把章節標題改寫成問句，讀完再用自己的話答一次。"
+      ],
+      [
+        "把範圍縮到一頁",
+        "從最常忘記的一頁開始，讀完闔上書，寫出還記得的三個詞。"
+      ],
+      [
+        "讓抽象概念走進生活",
+        "在今天的通勤、購物或聊天裡找一個課堂概念的例子，寫成兩句話。"
+      ]
+    ],
+    "q": [
+      "「一個好問題也值得寫進筆記。」",
+      "「初稿可以很粗糙，它已經給了你修改的起點。」",
+      "「把「這裡不懂」圈起來，明天就知道要問什麼。」",
+      "「書頁有邊界，好奇心可以走得更遠。」",
+      "「今天讀懂的一行，也算數。」",
+      "「能舉出自己的例子，就靠近理解了一步。」",
+      "「給一個難題多一點發酵的時間。」"
+    ],
+    "m": [
+      [
+        "坂本龍一 — Merry Christmas Mr. Lawrence",
+        "適合留給需要沉下心修改的段落。"
+      ],
+      [
+        "久石讓 — Summer",
+        "翻開筆記前，跟著鋼琴找回好奇心。"
+      ],
+      [
+        "Yiruma — River Flows in You",
+        "留給抄寫重點的安靜時段。"
+      ],
+      [
+        "Ólafur Arnalds — Near Light",
+        "整理文獻時，讓細碎的聲響陪著你。"
+      ],
+      [
+        "YOASOBI — 群青",
+        "做作品卡關時，先讓副歌陪你畫幾筆。"
+      ]
+    ]
+  },
+  "健康": {
+    "f": [
+      [
+        "留一段沒有通知的午休",
+        "用餐時把手機放到看不到的地方，慢慢嚐出第一口和最後一口的味道。"
+      ],
+      [
+        "找個舒服的角落",
+        "調整一下椅子和光線，讓常用的東西都在容易拿到的位置。"
+      ],
+      [
+        "替晚上減少一件事",
+        "先把明天要穿的衣服找好，睡前就能少做一個決定。"
+      ],
+      [
+        "聽聽周圍的聲音",
+        "暫時拿下耳機，找出最近和最遠的兩種聲音，給自己一小段空檔。"
+      ],
+      [
+        "讓別人分擔一點",
+        "今天若感到疲倦，挑一件能延後或請人幫忙的事，替自己留點餘裕。"
+      ],
+      [
+        "換一種休息方式",
+        "平常休息都在滑手機嗎？這次試試坐到窗邊，聽完一首歌再回來。"
+      ]
+    ],
+    "q": [
+      "「今天可以有一段時間什麼都不安排。」",
+      "「慢慢吃完一頓飯，也是一件值得期待的事。」",
+      "「你可以在還有力氣的時候就休息。」",
+      "「照顧自己的方式，每天都可以不同。」",
+      "「今天的感受，值得你停下來聽。」",
+      "「安靜一下，不需要先完成什麼。」",
+      "「想有人陪的時候，可以開口。」"
+    ],
+    "m": [
+      [
+        "孫燕姿 — 天黑黑",
+        "下雨時靠著窗，讓熟悉的旋律陪一會兒。"
+      ],
+      [
+        "The Beatles — Here Comes the Sun",
+        "拉開窗簾時，替早晨加一點明亮的吉他聲。"
+      ],
+      [
+        "陳綺貞 — 小步舞曲",
+        "適合傍晚沿著熟悉的街道散步。"
+      ],
+      [
+        "Jack Johnson — Banana Pancakes",
+        "給一個可以慢慢吃早餐的早上。"
+      ],
+      [
+        "IU — Palette",
+        "換上舒服的衣服，讓今天回到自己的步調。"
+      ]
+    ]
+  },
+  "金錢": {
+    "f": [
+      [
+        "讓預算靠近一個願望",
+        "替想去的展覽列出門票和交通費，看看完整的一趟需要多少。"
+      ],
+      [
+        "找出常用的那一件",
+        "回想最近最常用的一筆購物，寫下它好用的原因，留給下次挑選時參考。"
+      ],
+      [
+        "把點數找回來",
+        "看一眼手邊快到期的票券，剛好有需要再用，別為了兌換多買一袋。"
+      ],
+      [
+        "替聚會先定個範圍",
+        "邀約前先問大家能接受的花費，再各提一個去處。"
+      ],
+      [
+        "小心藏在結帳頁的費用",
+        "送出訂單前，把運費和加購品一起算進去，再看一次總額。"
+      ],
+      [
+        "讓舊物重新上場",
+        "從家裡找出一件很少用的東西，試著借給朋友、交換，或替它想個新用途。"
+      ]
+    ],
+    "q": [
+      "「想要和需要，可以分兩欄寫。」",
+      "「折扣會過期，喜歡的理由可以慢慢想。」",
+      "「用過很多次的東西，最知道自己的價值。」",
+      "「不花錢的午後，也可以很有故事。」",
+      "「和朋友談預算，可以從選餐廳開始。」",
+      "「留點空間給臨時的小驚喜。」",
+      "「購物車也可以只是願望清單。」"
+    ],
+    "m": [
+      [
+        "Bruno Mars — The Lazy Song",
+        "今天在家當沙發馬鈴薯，也能過個好下午。"
+      ],
+      [
+        "孫燕姿 — 綠光",
+        "用一首歌的時間整理錢包。"
+      ],
+      [
+        "ABBA — Money, Money, Money",
+        "對帳的時候，讓副歌替你吐槽兩句。"
+      ],
+      [
+        "Jason Mraz — I'm Yours",
+        "挑個不用買票的地方，讓吉他聲陪你走一段。"
+      ],
+      [
+        "盧廣仲 — 魚仔",
+        "煮一頓家常飯，配上一點熟悉的臺灣味。"
+      ]
+    ]
+  }
+};
+      for (const [name, group] of Object.entries(extra)) {
+        group.f.forEach(([title,summary],i)=>{
+          const {level,symbol}=fortunesByAspect[name][i];
+          fortunesByAspect[name].push({level,symbol,title,summary});
+        });
+        quotesByAspect[name].push(...group.q);
+        musicByAspect[name].push(...group.m);
+      }
+      const [moreFood,morePlaces,moreItems] = [[["蛋餅配米漿","今天把早餐店的選擇權交給平常最少點的蛋餅口味。"],["番茄蛋包飯","在蛋皮上用番茄醬畫一張今天的表情。"],["蔥油餅加蛋","趁餅皮還酥，找個能坐下來的位置慢慢吃。"],["越式河粉","先喝一口原湯，再擠點檸檬，試試兩種味道。"],["三杯雞飯","找個好久沒一起吃飯的人，去熟悉的小館點幾道家常菜。"],["烤飯糰茶泡飯","先留一口焦脆外皮，再讓熱茶把米飯泡開。"],["麻醬涼麵","想加蒜就加蒜，下午的會議記得帶口香糖。"],["香菇雞湯配油飯","今天想念家裡的味道，就選這一組。"],["水餃配酸辣湯","調兩小碟不同的醬汁，替今天的水餃辦場盲測。"],["烤蔬菜披薩","和朋友各選一種口味，交換一片試試。"],["鮪魚玉米三明治","帶去窗邊吃，順便看完一首歌時間的街景。"],["豆花加花生","飯後留點時間，去吃一碗記憶裡的甜湯。"],["南瓜濃湯配麵包","麵包撕成小塊，留一塊把碗底的湯擦乾淨。"],["蒸餃配小米粥","今天換個吃法，先嚐原味，再加薑絲和醋。"],["菇菇燉飯","挑一張喜歡的專輯，從第一首聽到飯煮好。"],["滷味拼盤","挑三樣老班底，再讓一樣新面孔加入。"]],[["傳統市場","找一樣叫不出名字的當季蔬果，問問攤主怎麼煮。"],["老街的騎樓","抬頭看看老招牌，選出今天最喜歡的字體。"],["花市","試著辨認三種葉子的形狀，不買花也能逛。"],["唱片行","光看封面挑一張專輯，再查查它聽起來像什麼。"],["老電影院","看看本週海報，有沒有一部原本不會選的片？"],["郵局","挑張明信片，寄給一個很久沒收到你手寫字的人。"],["植物園","拍一張葉脈的特寫，放大看看它的線條。"],["文具店","試寫同一句話，看看哪支筆讓你的字最有個性。"],["車站附近的廣場","找張長椅，觀察來來去去的人都帶了什麼顏色的包。"],["二手市集","尋找一件和童年有關的小物，猜猜它的故事。"],["社區活動中心","看看公告欄，說不定附近就有想試的課。"],["家裡的陽台或窗邊","搬張椅子過去，看看傍晚的天空換了幾次顏色。"],["老屋展間","觀察門把、花磚或窗框，選一個細節畫下來。"],["麵包店","挑麵包前先聞一圈，看看鼻子和眼睛選得一不一樣。"],["小型Live House","翻翻演出表，認識一組在地樂團。"],["海邊觀景台","如果剛好在海邊，錄一段浪聲留給忙碌的下週。"],["工藝工作室","看看有沒有開放參觀，近距離看一件器物怎麼成形。"]],[["戴一雙亮色襪子","把今天最搶眼的顏色藏在褲腳裡。"],["替娃娃拍張生活照","讓它坐在杯子旁邊，當一日咖啡店店長。"],["洗一個常用的帆布袋","記得先翻口袋，說不定有零錢彩蛋。"],["找回一枚胸章","別在素色外套上，讓老朋友重新登場。"],["換一條手帕","挑一個跟今天衣服撞色的花樣。"],["把相簿裡的照片印一張","放進手機殼或錢包，替一段回憶留個位置。"],["收好一團充電線","用紙膠帶標上用途，下次不用每條都試。"],["重排床頭的小物","留一塊空間，今晚放一本想翻的書。"],["挑一張貼紙用掉","捨不得貼的那張，今天終於等到它的主場。"],["幫盆栽轉個角度","看看背面是不是偷偷長了新葉。"],["給自己錄一段語音","說說今天最想記住的小事，留給下個月再聽。"],["把喜歡的杯子拿出來","收藏櫃裡最漂亮的那只，今天輪到它值班。"],["整理一層冰箱門架","看看家裡到底住了幾瓶同款醬料。"],["做一張專屬歌單","只選三首，取一個只有你看得懂的名字。"],["換個髮夾或帽子","用現有的配件，試一次平常不會選的搭法。"],["擦亮一面鏡子","順便對鏡子裡的自己做個鬼臉。"],["替鑰匙繫一條緞帶","挑個顯眼的顏色，明天在包包裡一眼就能找到。"]]];
+      foods.push(...moreFood);
+      places.push(...morePlaces);
+      items.push(...moreItems);
+      const memory = new Map();
+      function read(key) {
+        try { return memory.get(key) ?? localStorage.getItem(key); } catch { return memory.get(key); }
+      }
+      function save(key,value) {
+        memory.set(key,value);
+        try { localStorage.setItem(key,value); } catch {}
+      }
+      function labelOf(x) { return Array.isArray(x) ? x[0] : x?.title || x; }
+      function recentKey(field,aspect) {
+        return 'ching-picks-v1-' + field + (['fortune','music','quote'].includes(field) ? '-'+aspect : '');
+      }
+      function historyOf(key) {
+        try { const v=JSON.parse(read(key)); return Array.isArray(v)?v:[]; } catch { return []; }
+      }
+      function remember(result) {
+        for (const field of ['fortune','food','place','music','item','quote']) {
+          const key=recentKey(field,result.aspect), value=labelOf(result[field]);
+          const old=historyOf(key);
+          if(value && !old.includes(value)) save(key,JSON.stringify([...old,value].slice(-24)));
+        }
+      }
+      function pick(list,field) {
+        const key=recentKey(field,selectedAspect);
+        let seen=historyOf(key);
+        let available=list.filter(x=>!seen.includes(labelOf(x)));
+        if(!available.length){
+          seen=seen.slice(-1);
+          save(key,"[]");
+          available=list.filter(x=>!seen.includes(labelOf(x)));
+        }
+        if(field==='fortune'){
+          const previous=list.find(x=>labelOf(x)===seen.at(-1));
+          const different=available.filter(x=>x.level!==previous?.level);
+          if(different.length) available=different;
+        }
+        return available[Math.floor(Math.random()*available.length)];
       }
 
       function makeResult() {
         return {
           aspect: selectedAspect,
-          fortune: pick(fortunesByAspect[selectedAspect]),
-          food: pick(foods),
-          place: pick(places),
-          music: pick(musicByAspect[selectedAspect]),
-          item: pick(items),
-          quote: pick(quotesByAspect[selectedAspect]),
+          fortune: pick(fortunesByAspect[selectedAspect],'fortune'),
+          food: pick(foods,'food'),
+          place: pick(places,'place'),
+          music: pick(musicByAspect[selectedAspect],'music'),
+          item: pick(items,'item'),
+          quote: pick(quotesByAspect[selectedAspect],'quote'),
           createdAt: new Date().toISOString()
         };
       }
@@ -781,7 +1139,8 @@
           fortuneSymbol.classList.remove('spinning');
 
           const result = makeResult();
-          localStorage.setItem(storageKey(), JSON.stringify(result));
+          remember(result);
+          save(storageKey(), JSON.stringify(result));
           render(result);
 
           isRolling = false;
@@ -789,11 +1148,13 @@
       }
 
       function loadTodayForAspect() {
-        const raw = localStorage.getItem(storageKey());
+        const raw = read(storageKey());
         if (!raw) return;
 
         try {
-          render(JSON.parse(raw));
+          const saved = JSON.parse(raw);
+          render(saved);
+          remember(saved);
         } catch {
           localStorage.removeItem(storageKey());
         }
