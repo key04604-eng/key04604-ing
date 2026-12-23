@@ -1,7 +1,36 @@
 {
-  "updated_at": "2026-12-22T04:34:55Z",
+  "updated_at": "2026-12-23T07:17:20Z",
   "total": 80,
   "articles": [
+    {
+      "title": "Wander Through Zhongwen Hu’s Meditative, Dreamlike Landscape Paintings",
+      "link": "https://www.thisiscolossal.com/2026/12/zhongwen-hu-walking-meditation-taoist-landscape-paintings/",
+      "source": "Colossal",
+      "source_type": "rss",
+      "published_at": "2026-12-22T19:10:00Z",
+      "excerpt": "\"I find natural environments particularly conducive to this process of letting go of thoughts and expectations, or what I think of as self-emptying,\" Hu says. Do stories and artists like this matter to you? Become a Colossal Member today and support independent arts publishing for as little as $7 per month. The article",
+      "styles": []
+    },
+    {
+      "title": "Carson Teal’s Stained-Glass Sculptures Illuminate Ties Between Nature and Technology",
+      "link": "https://www.thisiscolossal.com/2026/12/carson-teal-stained-glass-sculpture/",
+      "source": "Colossal",
+      "source_type": "rss",
+      "published_at": "2026-12-22T17:46:46Z",
+      "excerpt": "\"I see glass as an extension of the digital screen,\" says Carson Teal. Do stories and artists like this matter to you? Become a Colossal Member today and support independent arts publishing for as little as $7 per month. The article Carson Teal’s Stained-Glass Sculptures Illuminate Ties Between Nature and Technology ap",
+      "styles": [
+        "3D／立體"
+      ]
+    },
+    {
+      "title": "Christopher Dormoy’s ‘Round and Round’ Timelapse Embraces the Cyclical Seasons",
+      "link": "https://www.thisiscolossal.com/2026/12/christopher-dormoy-round-and-round-timelapse-ice-video/",
+      "source": "Colossal",
+      "source_type": "rss",
+      "published_at": "2026-12-22T14:43:50Z",
+      "excerpt": "Some of the shots were created by leaving a camera running continuously for more than a week. Do stories and artists like this matter to you? Become a Colossal Member today and support independent arts publishing for as little as $7 per month. The article Christopher Dormoy’s ‘Round and Round’ Timelapse Embraces the Cy",
+      "styles": []
+    },
     {
       "title": "A Prism-Like Pavilion by Poh Sin Studio Bathes Visitors in Color",
       "link": "https://www.thisiscolossal.com/2026/12/poh-sin-studio-first-light-public-art-installation/",
@@ -795,35 +824,6 @@
       "styles": [
         "動態／品牌"
       ]
-    },
-    {
-      "title": "Best of the Week: Royal Copenhagen, Ledger Stax, and NY Phil",
-      "link": "https://abduzeedo.com/best-week-royal-copenhagen-ledger-stax-and-ny-phil/",
-      "source": "Abduzeedo",
-      "source_type": "rss",
-      "published_at": "2026-12-13T14:05:32Z",
-      "excerpt": "This best of the week edit gathers Kontrapunkt's Royal Copenhagen, LAYER's Ledger Stax, JKR's New York Philharmonic, and nine more picks. Line up three upright matte-black Ledger Stax units and the cu...",
-      "styles": []
-    },
-    {
-      "title": "Book Design: Pentagram's Archival Monograph for Anna Sui",
-      "link": "https://abduzeedo.com/book-design-pentagrams-archival-monograph-anna-sui/",
-      "source": "Abduzeedo",
-      "source_type": "rss",
-      "published_at": "2026-12-13T04:01:19Z",
-      "excerpt": "Pentagram's book design for The Nineties x Anna Sui pairs 1990s magazine typography with runway shots, Polaroids, and high-gloss binding. Published by Rizzoli and edited by Ileen Gallagher, The Nineti...",
-      "styles": [
-        "瑞士／字體排版"
-      ]
-    },
-    {
-      "title": "Serena Congiu: Editorial Scale-Scroll Web Design on Hover States",
-      "link": "https://abduzeedo.com/serena-congiu-editorial-scale-scroll-web-design-hover-states/",
-      "source": "Abduzeedo",
-      "source_type": "rss",
-      "published_at": "2026-12-12T22:01:30Z",
-      "excerpt": "Octaeve and Nine Point Six Three's web design for makeup artist Serena Congiu pairs a tactile scale scroll with quiet bracketed navigation. Open Serena Congiu's portfolio and the first thing you hit i...",
-      "styles": []
     }
   ]
 }
