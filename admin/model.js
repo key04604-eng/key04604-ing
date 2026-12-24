@@ -56,9 +56,27 @@ function blockHTML(b,p,media) {
     default: throw Error('文章含有無法辨識的區塊。');
   }
 }
+// Only allow known numeric choices in the editor and in published HTML.
+export const readingOptions={
+  bodySize:{values:[14,15,16,17,18,20],initial:16,property:'--reading-size',unit:'px'},
+  lineHeight:{values:[1.5,1.6,1.7,1.8,1.95,2],initial:1.6,property:'--reading-height',unit:''},
+  tracking:{values:[0,.01,.025,.05,.08],initial:0,property:'--reading-tracking',unit:'em'}
+};
+export function readingValue(post,key){
+  const {values,initial}=readingOptions[key];
+  return values.includes(post[key])?post[key]:initial;
+}
+function readingStyle(p){
+  const css=[];
+  for(const [key,{initial,property,unit}] of Object.entries(readingOptions)){
+    const value=readingValue(p,key);
+    if(value!==initial)css.push(property+':'+value+unit);
+  }
+  return css.length?' style="'+css.join(';')+'"':'';
+}
 export function essay(p,media) {
   const date=p.blocks.some(b=>b.type==='date')?'':blockHTML({type:'date'},p,media);
-  return '<article><header><div class="category">專欄　／　'+esc(p.category||'隨筆')+'</div><h1 class="'+faceClass(p.titleFace)+'">'+esc(p.title||'未命名文章')+'</h1></header>\n<div class="essay-body'+(faceClass(p.bodyFace)?' '+faceClass(p.bodyFace):'')+'">'+date+'\n'+p.blocks.map(b=>blockHTML(b,p,media)).join('\n')+'\n</div></article>';
+  return '<article'+readingStyle(p)+'><header><div class="category">專欄　／　'+esc(p.category||'隨筆')+'</div><h1 class="'+faceClass(p.titleFace)+'">'+esc(p.title||'未命名文章')+'</h1></header>\n<div class="essay-body'+(faceClass(p.bodyFace)?' '+faceClass(p.bodyFace):'')+'">'+date+'\n'+p.blocks.map(b=>blockHTML(b,p,media)).join('\n')+'\n</div></article>';
 }
 export function articleHTML(p,posts) {
   const next=posts[(posts.indexOf(p)+1)%posts.length];
@@ -74,7 +92,7 @@ export function articleHTML(p,posts) {
   <meta name="description" content="${desc}">
   <link rel="canonical" href="${url}">
   <link rel="icon" href="../favicon.png">
-  <link rel="stylesheet" href="column.css">
+  <link rel="stylesheet" href="column.css?v=3">
   <link rel="stylesheet" href="typography.css">
   ${fontLinks(p)}
   <meta property="og:locale" content="zh_TW">

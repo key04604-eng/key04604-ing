@@ -1,6 +1,6 @@
 import {faces,face,faceClass,colors,richText,normalize,fontURLs,fontLinks,common,format,parts,write} from './typography.js';
-import {esc,flat,src,assets,displayTitle,cover,dateText,essay,move,validate,validSlug,photoPath,site} from './model.js?v=2';
-import {client,publish} from './publish.js?v=2';
+import {readingOptions,readingValue,esc,flat,src,assets,displayTitle,cover,dateText,essay,move,validate,validSlug,photoPath,site} from './model.js?v=3';
+import {client,publish} from './publish.js?v=3';
 
 const $=id=>document.getElementById(id);
 const html=(id,s)=>$(id).innerHTML=s;
@@ -241,10 +241,12 @@ function ensureFonts(){
   }
 }
 function applyFaces(){
+  applyReading();
   $('title').className=faceClass(post.titleFace);
   for(const t of $('blocks').querySelectorAll('.bodytext')){
     const b=ref(t).b;
     t.className='bodytext '+faceClass(b.type==='heading'?post.titleFace||post.bodyFace:post.bodyFace);
+    t.classList.toggle('indent',b.type==='p'&&Boolean(b.indent));
   }
   ensureFonts();sizes();
 }
@@ -252,13 +254,35 @@ function fontBox(open){
   $('fontBox').hidden=!open;$('fontBtn').setAttribute('aria-expanded',String(open));
   if(open && $('fontBox').getBoundingClientRect().top<72)$('fontBox').scrollIntoView({block:'start'});
 }
+function applyReading(){
+  for(const [key,{unit,property}] of Object.entries(readingOptions)){
+    const value=readingValue(post,key);
+    $(key).value=String(value);
+    $('paper').style.setProperty(property,value+unit);
+  }
+}
+for(const [key,{values,initial,unit}] of Object.entries(readingOptions)){
+  html(key,values.map(n=>{
+    const label=key==='tracking' && n===0?'自然':n+(unit||' 倍');
+    return '<option value="'+n+'">'+label+'</option>';
+  }).join(''));
+  $(key).onchange=()=>{
+    const n=Number($(key).value);
+    if(n===initial)delete post[key];else post[key]=n;
+    applyReading();changed();
+  };
+}
 const options=Object.entries(faces);
 for(const id of ['titleFace','bodyFace']){
   html(id,'<option value="">網站預設</option>'+options.map(([k,[name]])=>'<option value="'+k+'">'+name+'</option>').join(''));
   $(id).onchange=()=>{post[id]=$(id).value;applyFaces();changed()};
 }
 on('fontBtn',()=>fontBox($('fontBox').hidden));
-on('resetType',()=>{for(const id of ['titleFace','bodyFace'])post[id]=$(id).value='';applyFaces();changed()});
+on('resetType',()=>{
+  for(const id of ['titleFace','bodyFace'])post[id]=$(id).value='';
+  for(const key of Object.keys(readingOptions))delete post[key];
+  applyFaces();changed();
+});
 function rangeIn(t){
   const selection=window.getSelection();
   if(!selection.rangeCount)return null;
@@ -569,7 +593,7 @@ on('more',()=>menu($('more'),[
   undo&&['還原區塊操作',restore],
   ['匯出草稿（含新圖）',download],
   ['匯入草稿',()=>$('importBtn').click()],
-  ['編輯說明',()=>message('編輯說明','按 Enter 新增段落，Shift + Enter 換行。點「Aa 字型」搭配標題和內文。選取一段文字即可調整字型、粗斜體、底線、刪除線、文字顏色和螢光筆。拖曳 ⠿ 排序或移進雙欄，點 ⠿ 可轉換樣式或設為封面。草稿只存在這台裝置的瀏覽器，清除網站資料前請先匯出。')],
+  ['編輯說明',()=>message('編輯說明','按 Enter 新增段落，Shift + Enter 換行。點「Aa 字型」搭配標題與內文字型、調整內文字級、行距和字距。選取一段文字即可調整字型、粗斜體、底線、刪除線、文字顏色和螢光筆。拖曳 ⠿ 排序或移進雙欄，點 ⠿ 可轉換樣式或設為封面。草稿只存在這台裝置的瀏覽器，清除網站資料前請先匯出。')],
   drafts.has(post.slug)&&['捨棄本機草稿',()=>message('捨棄本機草稿？','此操作會刪除這份草稿及未發布的圖片，已發布的文章會保留。',discard)]
 ]));
 
@@ -580,7 +604,7 @@ function previewSize(mobile){
 on('wide',()=>previewSize(false));on('narrow',()=>previewSize(true));
 on('preview',()=>{
   const frame=$('review').querySelector('iframe');
-  frame.srcdoc='<!doctype html><html lang="zh-Hant"><meta charset="utf-8"><link rel="stylesheet" href="../column/column.css"><link rel="stylesheet" href="../column/typography.css">'+fontLinks(post)+'<body class="essay"><main>'+essay(post,media)+'</main></body></html>';
+  frame.srcdoc='<!doctype html><html lang="zh-Hant"><meta charset="utf-8"><link rel="stylesheet" href="../column/column.css?v=3"><link rel="stylesheet" href="../column/typography.css">'+fontLinks(post)+'<body class="essay"><main>'+essay(post,media)+'</main></body></html>';
   $('review').showModal();
 });
 $('review').onclose=()=>$('review').querySelector('iframe').removeAttribute('srcdoc');

@@ -8,9 +8,9 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://api.github.com; frame-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
   <title>專欄管理｜林鈺晴</title>
   <link rel="icon" href="../favicon.png">
-  <link rel="stylesheet" href="style.css?v=2">
+  <link rel="stylesheet" href="style.css?v=3">
   <link rel="stylesheet" href="../column/typography.css">
-  <script type="module" src="editor.js?v=2"></script>
+  <script type="module" src="editor.js?v=3"></script>
 </head>
 <body>
   <aside id="side">
@@ -51,8 +51,13 @@
       <section id="fontBox" hidden aria-label="文章字型">
         <label>標題字型<select id="titleFace"></select></label>
         <label>內文字型<select id="bodyFace"></select></label>
-        <button id="resetType" type="button">恢復預設</button>
-        <small>選用的開源字型由 Google Fonts 載入。<a href="fonts/" target="_blank" rel="noopener">查看字型授權 ↗</a></small>
+        <div id="readingOptions">
+          <label>內文字級<select id="bodySize"></select></label>
+          <label>行距<select id="lineHeight"></select></label>
+          <label>字距<select id="tracking"></select></label>
+        </div>
+        <button id="resetType" type="button" title="恢復預設字型、字級、行距與字距">恢復預設</button>
+        <small>預設使用裝置黑體。其他字型由 Google Fonts 載入。<a href="fonts/" target="_blank" rel="noopener">查看字型授權 ↗</a></small>
       </section>
       <nav id="tools" aria-label="字型與區塊">
         <button id="fontBtn" aria-controls="fontBox" aria-expanded="false"><b>Aa</b> 字型</button>

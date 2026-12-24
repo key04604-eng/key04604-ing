@@ -1,3 +1,4 @@
+@import url("../column/reading.css?v=3");
 :root{--ink:#293928;--green:#475d38;--muted:#697568;--line:#e3e8df;--tint:#f4f6f0;--rail:264px;--bar:70px;--serif:"Songti TC","Noto Serif TC","Noto Serif CJK TC",serif;font:15px/1.65 "PingFang TC","Noto Sans TC","Noto Sans CJK TC",system-ui,sans-serif;color:var(--ink)}
 *{box-sizing:border-box}
 body,h2,h3,p{margin:0}
@@ -41,14 +42,13 @@ main{margin-left:var(--rail)}
 .actions{margin-left:auto;display:flex;gap:7px;align-items:center}
 .actions #preview{border:1px solid #d7dfd2}
 .actions .primary{padding-inline:18px}
-#paper{width:min(750px,calc(100% - 156px));margin:52px auto 145px}
+#paper{width:min(708px,calc(100% - 156px));margin:52px auto 145px}
 .meta{display:flex;align-items:center;gap:15px;color:#607154;font-size:14px}
 .meta:before{content:'';width:5px;height:18px;border-radius:5px;background:#f3c454}
 .meta input{width:8.2em;color:inherit}
 #category{width:6.5em;font-weight:650}
 #date{width:9em}
 #options{margin-left:auto;font-size:13px;padding:6px 4px}
-#title{font:bold clamp(30px,3.35vw,44px)/1.45 var(--serif);letter-spacing:.015em;margin:13px 0 22px}
 #settings{display:grid;grid-template-columns:32% 1fr;gap:18px;background:var(--tint);padding:18px;margin-bottom:18px;border-radius:14px}
 #cover{width:100%;aspect-ratio:1.8;position:relative;overflow:hidden;border:1px dashed #aeb9a3}
 #cover img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
@@ -62,18 +62,19 @@ label input,label textarea,.url{margin-top:4px;border:1px solid #dfe4da;backgrou
 #tools b{font:600 18px/1.1 Georgia,serif}
 svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linejoin:round;stroke-linecap:round}
 #hint{padding:14px 0 22px}
-.row{position:relative;padding:7px 0;scroll-margin-top:145px}
-.row .bodytext{font-size:18px;line-height:1.95;letter-spacing:.025em}
+.row{position:relative;padding:4px 0;scroll-margin-top:145px}
 .row:focus-within:not(.columns):after{content:'';position:absolute;top:8px;bottom:8px;right:-10px;border-right:2px solid #dce4d3}
-.row.heading .bodytext{font-weight:bold;font-size:25px;line-height:1.55}
-.row.quote .bodytext{background:#f5f0fa;border-left:4px solid #857093;padding:14px 22px;color:#493e56;border-radius:0 6px 6px 0}
 .row hr{border:0;border-bottom:1px solid var(--line)}
-.row.link .bodytext{font-size:16px;text-decoration:underline;text-underline-offset:4px;color:var(--green)}
+#blocks .row.link .bodytext{text-decoration:underline;text-underline-offset:4px;color:var(--green)}
 .row.link:not(:focus-within) .url:not(:placeholder-shown){display:none}
 .row.date{font-size:14px;color:#697761}
-.row.space{height:28px}
+.row.space{height:12px;padding:0}
+.row.space>.handles{top:-9px}
+.row.heading{margin:20px 0 2px}
+.row.quote{margin:4px 0}
+.row.date{margin:2px 0 12px}
 .row.space:hover{background:var(--tint)}
-.handles{position:absolute;left:-56px;top:8px;display:flex;align-items:center;color:#87947e}
+.handles{position:absolute;left:-56px;top:2px;display:flex;align-items:center;color:#87947e}
 .handles button{padding:0;height:30px;width:25px;font:19px/1 system-ui}
 .handles .plus{opacity:0}
 .row:hover>.handles .plus,.handles:focus-within .plus{opacity:1}
@@ -88,8 +89,6 @@ body.drag{user-select:none;cursor:grabbing}
 .cell{border:1px dashed #d8dfd3;border-radius:10px;padding:4px 10px 8px 32px;min-height:90px}
 .cell .handles{left:-28px}
 .cell .plus{display:none}
-.cell .bodytext{font-size:16px}
-.cell .quote .bodytext{padding:10px}
 .cellAdd,#append{color:var(--muted);font-size:14px}
 .cellAdd{width:100%;padding:5px 0}
 #append{margin:10px 0 0;padding:12px;width:100%;border:1px dashed #d8dfd3}
@@ -119,7 +118,7 @@ ol{padding-left:20px}
 #review header{background:white}
 iframe{background:white;border:none;display:block;margin:auto;width:100%;height:calc(100% - 60px)}
 iframe.phone{max-width:390px}
-@media(max-width:1060px){:root{--rail:228px}#paper{width:calc(100% - 125px)}#tools button{padding:6px}}
+@media(max-width:1060px){:root{--rail:228px}#paper{width:min(708px,calc(100% - 125px))}#tools button{padding:6px}}
 @media(max-width:920px){
   :root{--rail:265px;--bar:60px}
   .mobile{display:inline-flex;font-size:20px;padding-inline:6px}
@@ -147,8 +146,6 @@ iframe.phone{max-width:390px}
   #date{width:8.3em}
   #options{font-size:12px;padding:4px 0;gap:0}
   .cells,#settings{grid-template-columns:1fr;gap:10px}
-  .row .bodytext{font-size:17px}
-  #title{font-size:29px}
   #tools{margin-left:-20px}
   #tools button{font-size:13px;gap:4px}
   #review header{gap:0;padding:0 8px}
@@ -162,8 +159,11 @@ iframe.phone{max-width:390px}
 #fontBox label{min-width:0;margin:0;font-weight:600}
 #fontBox select{display:block;background:white;width:100%;border-radius:8px;padding:8px;margin-top:5px;border:1px solid #d7e0d1;font:normal 15px/1.5 system-ui;color:var(--ink);cursor:pointer}
 #fontBox small{grid-column:1/-1}
+#readingOptions{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+#fontBox #resetType{grid-area:1/3/2/4;align-self:end}
+#fontBox #resetType:hover{background:#e2ecd7}
 #fontBox a{text-decoration:underline;text-underline-offset:3px}
-.bodytext{white-space:pre-wrap;overflow-wrap:anywhere;outline:none;min-height:1.9em;cursor:text}
+.bodytext{white-space:pre-wrap;overflow-wrap:anywhere;outline:none;min-height:1lh;cursor:text}
 .bodytext:empty:before{content:attr(data-placeholder);color:#8c9789;pointer-events:none}
 .bodytext:focus-visible{outline:none}
 #formatBar{position:fixed;z-index:16;padding:5px;border-radius:12px;border:1px solid #d9dfd3;background:white;box-shadow:0 4px 18px #19291424;max-width:calc(100vw - 12px);max-height:65vh;overflow:auto;user-select:none;-webkit-user-select:none}
@@ -183,6 +183,8 @@ iframe.phone{max-width:390px}
   #fontBox{grid-template-columns:1fr 1fr;gap:10px;padding:12px;margin-left:-18px}
   #fontBox select{font-size:14px;padding:6px 2px}
   #fontBox small{font-size:12px}
-  #fontBox #resetType{grid-column:1/-1;justify-self:start;padding:0}
+  #fontBox #resetType{grid-area:auto/1/auto/-1;justify-self:start;padding:0}
+  #readingOptions{gap:6px}
+  #readingOptions select{font-size:14px;min-height:35px}
   .rowTools button{min-width:32px}
 }

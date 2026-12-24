@@ -1,0 +1,47 @@
+/* Reading defaults for both the editable blocks and article pages.
+   Each article may override the three reading variables. */
+.essay article, #paper {
+  --reading-family: ui-sans-serif, system-ui, -apple-system, "Noto Sans TC", "Noto Sans CJK TC", sans-serif;
+  --reading-ink: #37352f;
+  --reading-size: 16px;
+  --reading-height: 1.6;
+  --reading-tracking: 0em;
+}
+.essay h1, #paper #title {
+  margin: 12px 0 16px;
+  color: var(--reading-ink);
+  font-family: var(--reading-family);
+  font-size: clamp(30px, 5.6vw, 40px);
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: -.02em;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+.essay-body, #blocks .bodytext {
+  color: var(--reading-ink);
+  font-family: var(--reading-family);
+  font-size: var(--reading-size);
+  font-weight: 400;
+  line-height: var(--reading-height);
+  letter-spacing: var(--reading-tracking);
+  line-break: strict;
+}
+.essay-body .indent, #blocks .bodytext.indent { text-indent: 2em }
+.essay-body h2, #blocks .row.heading .bodytext {
+  font-size: max(22px, calc(var(--reading-size) * 1.5));
+  color: var(--reading-ink);
+  font-weight: 650;
+  letter-spacing: -.012em;
+  line-height: 1.35;
+}
+.essay-body blockquote, #blocks .row.quote .bodytext {
+  color: #493e56;
+  border-left: 3px solid #857093;
+  padding: 10px 16px;
+  background: #f5f0fa;
+  border-radius: 0 5px 5px 0;
+}
+@media(max-width: 640px) {
+  .essay-body blockquote, #blocks .row.quote .bodytext { padding: 10px 12px }
+}
