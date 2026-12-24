@@ -1,0 +1,158 @@
+/* Home page */
+.column-grid {
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:clamp(20px,3vw,36px);
+}
+.column-card {display:block; color:#2c382b}
+.column-card img {
+  width:100%;
+  height:auto;
+  aspect-ratio:1.8;
+  object-fit:cover;
+  display:block;
+  border-radius:18px;
+}
+.column-meta {
+  display:flex;
+  align-items:center;
+  gap:12px;
+  margin:16px 0 6px;
+  color:#5e6b4b;
+  font-size:14px;
+  letter-spacing:.05em;
+}
+.column-meta time {font-variant-numeric:tabular-nums}
+.column-meta time:after {
+  content:"";
+  display:inline-block;
+  height:1px;
+  width:24px;
+  margin-left:12px;
+  vertical-align:middle;
+  background:#aeb69d;
+}
+.column-card h3 {
+  margin:0;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  font-size:clamp(22px,2.3vw,27px);
+  line-height:1.5;
+  letter-spacing:.035em;
+}
+.column-card h3 span {
+  display:grid;
+  place-items:center;
+  border-radius:50%;
+  background:#f5f7f0;
+  width:38px;
+  height:38px;
+  font-size:22px;
+}
+.column-card:hover h3 span,.column-card:focus-visible h3 span {background:#ffdf87;color:#2c382b}
+.column-card p {color:#56614e;font-size:16px;margin:8px 0 0;max-width:32em}
+@media(max-width:680px) {
+  .column-grid {grid-template-columns:1fr;gap:32px}
+  .column-meta {margin-top:12px}
+}
+
+/* Standalone essays */
+.essay, .essay * {box-sizing:border-box}
+.essay {
+  margin:0;
+  background:#fff;
+  color:#2c382b;
+  font:16px/1.75 "PingFang TC","Noto Sans TC","Noto Sans CJK TC",system-ui,sans-serif;
+}
+.essay a {color:#4c5d38;text-decoration:none}
+.essay a:hover {text-decoration:underline;text-underline-offset:.24em}
+.essay-nav,.essay-end {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:14px;
+  flex-wrap:wrap;
+  font-size:15px;
+}
+.essay-nav {
+  width:min(1112px,90%);
+  margin:auto;
+  min-height:78px;
+  border-bottom:1px solid #e3e7dc;
+}
+.essay-nav .author {
+  display:flex;
+  align-items:center;
+  gap:12px;
+  letter-spacing:.12em;
+  font-weight:800;
+  font-size:19px;
+  color:#2c382b;
+}
+.essay main {width:min(750px,89%);margin:clamp(40px,6vw,78px) auto 0}
+.essay .category {font-size:14px;letter-spacing:.14em;font-weight:650;color:#5b694a}
+.essay .category:before {
+  content:"";
+  display:inline-block;
+  width:6px;
+  height:1.15em;
+  background:#f4c65d;
+  border-radius:3px;
+  margin-right:10px;
+  vertical-align:-.15em;
+}
+.essay h1 {
+  color:#35432e;
+  font-size:clamp(26px,5.7vw,44px);
+  letter-spacing:.02em;
+  line-height:1.4;
+  margin:12px 0 16px;
+  font-family:"Songti TC","Noto Serif TC","Noto Serif CJK TC",serif;
+}
+.essay-body {font-size:clamp(17px,1.6vw,18px);line-height:1.95;letter-spacing:.025em;line-break:strict}
+.essay-body p {margin:0 0 1em}
+.essay-body .indent {text-indent:2em}
+.essay-body time {
+  display:block;
+  margin:10px 0 32px;
+  color:#68705e;
+  font:15px/1.5 system-ui,sans-serif;
+  letter-spacing:.06em;
+}
+.essay-body blockquote {
+  margin:1.5em 0;
+  background:#f5f0fa;
+  color:#493e56;
+  border-left:4px solid #857093;
+  padding:14px 22px;
+  border-radius:0 6px 6px 0;
+}
+.essay-body .external {
+  display:block;
+  width:fit-content;
+  max-width:100%;
+  font-size:15px;
+  line-height:1.7;
+  text-decoration:underline;
+  text-decoration-color:#aeb79d;
+  text-underline-offset:.25em;
+}
+.essay-body .external:hover {text-decoration-color:currentColor}
+.external span {display:inline-block;margin-left:.4em}
+.essay-body .photo {display:block; margin:1.55em 0}
+.essay-body img {display:block; width:100%; height:auto}
+.essay-body .photo:has(+ .external) {margin-bottom:10px}
+.essay-body .columns {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4%;margin:1.6em 0}
+.essay-body .columns > div > :first-child {margin-top:0}
+.essay-body .columns > div > :last-child {margin-bottom:0}
+.essay-body .break {height:.6em}
+.essay-end {border-top:1px solid #dce2d6;margin:48px 0 0;padding:26px 0 54px}
+.essay-end a:last-child {font-weight:650}
+@media(max-width:640px) {
+  .essay-nav {min-height:66px}
+  .essay-body .columns {grid-template-columns:1fr;gap:18px}
+  .essay-body blockquote {padding:12px 16px}
+  .essay-body .columns.pair {gap:10px}
+  .essay-end {font-size:14px}
+}

@@ -36,6 +36,7 @@ main>section:not(.hero){padding:42px 0;border-top:1px solid #e0e5d9}.section-tit
 @media(max-width:680px){.menu-toggle{display:block}.nav-links{display:none;position:absolute;top:100%;width:100%;background:white;padding:20px;box-shadow:0 10px 20px #22331112;z-index:5}.nav-links.open{display:grid;grid-template-columns:1fr 1fr}.hero{grid-template-columns:1fr;padding:28px 0 36px;gap:26px}.photo-stage{grid-row:1}.photo-frame{width:168px}.photo-frame:after{font-size:38px}.hero-copy{text-align:center}.hero-actions,.share-actions{justify-content:center}.cta{font-size:13px;padding:8px 11px}.tools-grid{grid-template-columns:1fr}.contacts{gap:12px}.weather-mini-card{padding:16px;gap:10px}.weather-mini-arrow{display:none}main>section:not(.hero){padding:28px 0}}#tools .tools-grid{grid-template-columns:repeat(3,minmax(0,1fr))}#tools .tool-card-top{gap:8px}#tools .tool-icon{flex:none}#tools .tool-link{margin-top:auto}
 @media(max-width:940px){#tools .tool-card{padding:18px}#tools .tool-icon{width:36px;height:36px;font-size:18px}#tools .tool-title{font-size:18px}}
 @media(max-width:780px){#tools .tools-grid{grid-template-columns:1fr;gap:14px}#tools .tool-card{gap:8px}#tools .tool-link{margin-top:6px}}</style>
+  <link rel="stylesheet" href="column/column.css">
 </head>
 <body>
   <div class="site">
@@ -45,6 +46,7 @@ main>section:not(.hero){padding:42px 0;border-top:1px solid #e0e5d9}.section-tit
         <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="mobileNav" aria-label="開啟選單">選單 <span class="menu-icon" aria-hidden="true">⌄</span></button>
         <div class="nav-links" id="mobileNav">
           <a class="nav-item" href="#about">關於我</a>
+          <a class="nav-item" href="#column">專欄</a>
           <a class="nav-item" href="#news">設計消息</a>
           <a class="nav-item" href="#tools">網頁工具</a>
           <a class="nav-item" href="game.html">小遊戲</a>
@@ -94,6 +96,23 @@ main>section:not(.hero){padding:42px 0;border-top:1px solid #e0e5d9}.section-tit
 <article><span class="minor">02　</span><h3>視覺傳達</h3><p>用 Adobe Illustrator、Photoshop、InDesign、Procreate、Canva製作活動 Banner、社群圖文、插畫設計</p></article>
 <article><span class="minor">03　</span><h3>活動企劃與專案執行</h3><p>活動需求確認、內容發想、流程規劃及前置籌備，及活動現場機動支援、參與者回饋整理及方案成效評估。</p></article>
 </div></section>
+<section class="wrap" id="column" aria-labelledby="column-heading">
+  <h2 class="section-title" id="column-heading">專欄</h2>
+  <div class="column-grid">
+    <a class="column-card" href="column/treehole-2021.html">
+      <img src="column/images/treehole-1.jpg" alt="" width="749" height="600" loading="lazy">
+      <div class="column-meta"><time datetime="2021-04-15">2021.04.15</time>觀展手記</div>
+      <h3>38號樹洞<span aria-hidden="true">→</span></h3>
+      <p>一封一封的信紙提醒著我們，這些故事是真實的發生著。</p>
+    </a>
+    <a class="column-card" href="column/taipei-2019.html">
+      <img src="column/images/taipei-cover.jpg" alt="" width="864" height="585" loading="lazy">
+      <div class="column-meta"><time datetime="2019-11-02">2019.11.02</time>街訪紀錄</div>
+      <h3>貧窮人的台北<span aria-hidden="true">→</span></h3>
+      <p>人群浪潮中，你是否曾注意過，視野範圍以下，一手推著輪椅，一手販售商品的街賣者們。</p>
+    </a>
+  </div>
+</section>
 <section class="wrap" id="tools">
         <h2 class="section-title">網頁工具</h2>
         <p class="tools-intro">安排週末、記錄專注時間，或抽一張今天的運勢籤。</p>
