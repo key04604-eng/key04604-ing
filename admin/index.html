@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://api.github.com; frame-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+  <title>專欄管理｜林鈺晴</title>
+  <link rel="icon" href="../favicon.png">
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="editor.js"></script>
+</head>
+<body>
+  <aside id="side">
+    <header><img width="34" height="34" src="../favicon.png" alt="">林鈺晴 <button class="mobile" id="closeSide" aria-label="關閉文章清單">×</button></header>
+    <button class="primary" id="create" disabled><span aria-hidden="true">＋</span> 新增文章</button>
+    <div class="library">
+      <h2>本機草稿 <span id="count"></span></h2><div id="drafts"></div>
+      <h2>已發布 <span id="total"></span></h2><div id="posts"></div>
+    </div>
+    <footer><button id="importBtn">匯入草稿</button><a href="../#column" target="_blank" rel="noopener">前往專欄 ↗</a></footer>
+  </aside>
+  <button id="shade" hidden aria-label="關閉選單"></button>
+  <main>
+    <header class="top">
+      <button id="openSide" class="mobile" aria-label="文章清單">☰</button>
+      <strong>專欄管理</strong>
+      <span id="state" role="status">載入文章中…</span>
+      <div class="actions">
+        <button id="more" aria-label="更多功能" title="草稿備份與管理">•••</button>
+        <button id="save" title="儲存在這台裝置">存草稿</button>
+        <button id="preview">預覽</button>
+        <button class="primary" id="publish">發布 ↗</button>
+      </div>
+    </header>
+    <section id="paper" hidden>
+      <div class="meta">
+        <input id="category" maxlength="28" placeholder="分類" aria-label="分類" list="tags">
+        <datalist id="tags"><option>街訪紀錄</option><option>觀展手記</option><option>設計筆記</option><option>隨筆</option></datalist>
+        <input type="date" id="date" aria-label="文章日期">
+        <button id="options" aria-expanded="false">封面與摘要 <span>⌄</span></button>
+      </div>
+      <textarea id="title" rows="1" maxlength="120" aria-label="文章標題" placeholder="未命名文章"></textarea>
+      <div id="settings" hidden>
+        <div><button id="cover" title="選取封面圖片"></button><button id="resetCover">使用首張圖片</button></div>
+        <div><label>首頁標題<input id="short" placeholder="預設顯示完整標題" maxlength="80"></label>
+        <label>摘要<textarea id="summary" rows="2" maxlength="220" placeholder="留空時取用第一段內文"></textarea></label></div>
+      </div>
+      <nav id="tools" aria-label="插入區塊">
+        <button data-add="p"><b>¶</b>文字</button>
+        <button data-add="heading"><b>H</b>標題</button>
+        <button data-add="image"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="9" r="1.5"/><path d="m4 18 6-5 3 2 4-5 4 5"/></svg>圖片</button>
+        <button data-add="quote"><b>❞</b>引言</button>
+        <button data-add="link"><svg viewBox="0 0 24 24"><path d="m10 8 3-3a4.2 4.2 0 0 1 6 6l-3 3m-2 2-3 3a4.2 4.2 0 0 1-6-6l3-3m0 8 8-8"/></svg>連結</button>
+        <button data-add="columns"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M12 4v16"/></svg>雙欄</button>
+        <button data-add="rule">分隔線</button>
+      </nav>
+      <div id="hint">拖曳左側 ⠿ 排序，點一下可調整區塊。在空白段落輸入 / 插入內容。</div>
+      <div id="blocks"></div>
+      <button id="append">＋ 新增區塊</button>
+    </section>
+  </main>
+  <input type="file" id="picker" accept="image/jpeg,image/png,image/webp,image/heic,image/heif" multiple hidden>
+  <input type="file" id="backup" accept="application/json,.json" hidden>
+  <div id="menu" hidden></div>
+  <div id="notice" role="status" hidden></div>
+  <dialog id="review">
+    <header><strong>文章預覽</strong><button id="wide" class="active">電腦</button><button id="narrow">手機</button><button data-close>返回編輯</button></header>
+    <iframe sandbox title="文章預覽"></iframe>
+  </dialog>
+  <dialog id="auth">
+    <header><strong>發布至個人網站</strong><button data-close aria-label="關閉">×</button></header>
+    <div class="content">
+      <h3 id="confirmTitle"></h3><small id="address"></small>
+      <p>文章及使用中的圖片會寫入公開的 GitHub 儲存庫，並更新首頁專欄。請確認內容適合公開，包含圖片中可辨識的資訊。</p>
+      <details><summary>第一次發布？設定 GitHub 授權</summary>
+        <ol>
+          <li>登入 GitHub，<a href="https://github.com/settings/personal-access-tokens/new?name=Ching+Column&amp;target_name=key04604-eng&amp;contents=write&amp;expires_in=7" target="_blank" rel="noopener noreferrer">建立短效 Fine-grained token ↗</a>。</li>
+          <li>在 Repository access 選 Only select repositories，只選 <b>key04604-ing</b>。</li>
+          <li>確認 Contents 為 Read and write，保留必要的 Metadata 讀取權。這會授予整個儲存庫的內容寫入權。</li>
+          <li>按 Generate token，將授權碼貼到下方。請勿分享或貼在文章中。</li>
+        </ol>
+      </details>
+      <label>GitHub 授權碼<input id="token" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="github_pat_…"></label>
+      <small>授權碼僅用於這次向 GitHub API 送出的請求，後台不會儲存。請勿輸入帳號密碼。</small>
+      <p id="feedback" role="status"></p>
+      <button class="primary" id="send">確認公開發布</button>
+    </div>
+  </dialog>
+  <dialog id="message"><header><strong id="subject"></strong><button data-close>×</button></header><div class="content"><p id="explain"></p><a id="visit" target="_blank" rel="noopener"></a><button id="ok" class="primary">確定</button></div></dialog>
+</body>
+</html>

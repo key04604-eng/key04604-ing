@@ -156,3 +156,16 @@
   .essay-body .columns.pair {gap:10px}
   .essay-end {font-size:14px}
 }
+
+/* Editor blocks */
+.essay-body h2 {font-size:1.43em;line-height:1.5;margin:1.45em 0 .55em;color:#414f35}
+.essay-body figure {margin:1.55em 0}
+.essay-body figure .photo {margin:0}
+.essay-body figcaption {font-size:14px;line-height:1.7;margin-top:8px;color:#617053;text-align:center}
+.essay-body hr {border:0;border-top:1px solid #dce2d6;margin:2em 0}
+.essay-body,.essay h1,.column-card,.essay .category {overflow-wrap:anywhere}
+.essay-body .columns {column-gap:4%;row-gap:18px}
+.essay-body .columns>div {min-width:0}
+.essay-body .columns figure:has(+ .external) {margin-bottom:10px}
+.essay-body .columns > div > figure > .photo {margin:0}
+.column-card:not(:has(img)) {background:#f5f7f0;border-radius:18px;padding:24px}
