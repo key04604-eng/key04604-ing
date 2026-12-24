@@ -1,0 +1,34 @@
+/* Shared by the writing canvas, preview and published essays. */
+:root {
+  --type-sans: "Noto Sans TC","Noto Sans CJK TC",system-ui,sans-serif;
+  --type-serif: "Noto Serif TC","Noto Serif CJK TC",serif;
+  --type-kai: var(--type-serif);
+}
+.face-sans {--chosen-face:var(--type-sans)}
+.face-serif {--chosen-face:var(--type-serif)}
+.face-round {--chosen-face:"Huninn","jf open 粉圓",var(--type-sans)}
+.face-kai {--chosen-face:"LXGW WenKai TC",var(--type-kai)}
+.face-pen {--chosen-face:"Iansui","芫荽",var(--type-kai)}
+/* Only the selected content changes, not the surrounding site. */
+.essay h1[class^="face-"],.essay-body[class*="face-"],.essay-body h2[class^="face-"],
+#paper #title[class^="face-"],#blocks .bodytext[class*="face-"],.styled[class*="face-"] {
+  font-family:var(--chosen-face);
+}
+.styled.bold {font-weight:700}
+.styled.italic {font-style:italic}
+.styled.underline {text-decoration:underline;text-underline-offset:.18em}
+.styled.strike {text-decoration:line-through}
+.styled.underline.strike {text-decoration-line:underline line-through;text-underline-offset:.18em}
+.ink-olive {color:#3b692e}
+.ink-blue {color:#245e93}
+.ink-violet {color:#70438b}
+.ink-rose {color:#a13249}
+.ink-ochre {color:#855309}
+.ink-gray {color:#585e65}
+.mark-olive {background-color:#dfefcf}
+.mark-blue {background-color:#daebfd}
+.mark-violet {background-color:#ecdef9}
+.mark-rose {background-color:#ffdee2}
+.mark-ochre {background-color:#ffedaa}
+.mark-gray {background-color:#e7e9ea}
+.styled[class*="mark-"] {border-radius:.14em;box-decoration-break:clone;-webkit-box-decoration-break:clone}

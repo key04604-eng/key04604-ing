@@ -1,4 +1,4 @@
-import {assets,articleHTML,homeHTML,validate} from './model.js';
+import {assets,articleHTML,homeHTML,validate} from './model.js?v=2';
 const api='https://api.github.com/repos/key04604-eng/key04604-ing/';
 const conflict='網站上的文章已變更。已保留本機草稿，請先備份並重新載入最新版本。';
 const errors={

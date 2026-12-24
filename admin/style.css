@@ -63,12 +63,12 @@ label input,label textarea,.url{margin-top:4px;border:1px solid #dfe4da;backgrou
 svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linejoin:round;stroke-linecap:round}
 #hint{padding:14px 0 22px}
 .row{position:relative;padding:7px 0;scroll-margin-top:145px}
-.row>textarea,.row .bodytext{font-size:18px;line-height:1.95;letter-spacing:.025em}
+.row .bodytext{font-size:18px;line-height:1.95;letter-spacing:.025em}
 .row:focus-within:not(.columns):after{content:'';position:absolute;top:8px;bottom:8px;right:-10px;border-right:2px solid #dce4d3}
-.row.heading textarea{font-weight:bold;font-size:25px;line-height:1.55}
-.row.quote textarea{background:#f5f0fa;border-left:4px solid #857093;padding:14px 22px;color:#493e56;border-radius:0 6px 6px 0}
+.row.heading .bodytext{font-weight:bold;font-size:25px;line-height:1.55}
+.row.quote .bodytext{background:#f5f0fa;border-left:4px solid #857093;padding:14px 22px;color:#493e56;border-radius:0 6px 6px 0}
 .row hr{border:0;border-bottom:1px solid var(--line)}
-.row.link textarea{font-size:16px;text-decoration:underline;text-underline-offset:4px;color:var(--green)}
+.row.link .bodytext{font-size:16px;text-decoration:underline;text-underline-offset:4px;color:var(--green)}
 .row.link:not(:focus-within) .url:not(:placeholder-shown){display:none}
 .row.date{font-size:14px;color:#697761}
 .row.space{height:28px}
@@ -89,7 +89,7 @@ body.drag{user-select:none;cursor:grabbing}
 .cell .handles{left:-28px}
 .cell .plus{display:none}
 .cell .bodytext{font-size:16px}
-.cell .quote textarea{padding:10px}
+.cell .quote .bodytext{padding:10px}
 .cellAdd,#append{color:var(--muted);font-size:14px}
 .cellAdd{width:100%;padding:5px 0}
 #append{margin:10px 0 0;padding:12px;width:100%;border:1px dashed #d8dfd3}
@@ -147,10 +147,42 @@ iframe.phone{max-width:390px}
   #date{width:8.3em}
   #options{font-size:12px;padding:4px 0;gap:0}
   .cells,#settings{grid-template-columns:1fr;gap:10px}
-  .row>textarea,.row .bodytext{font-size:17px}
+  .row .bodytext{font-size:17px}
   #title{font-size:29px}
   #tools{margin-left:-20px}
   #tools button{font-size:13px;gap:4px}
   #review header{gap:0;padding:0 8px}
   #review header button{padding:7px;font-size:13px}
+}
+
+/* Type controls */
+#tools #fontBtn{background:var(--tint);margin-right:4px}
+#tools #fontBtn[aria-expanded=true]{background:#e1ebd6}
+#fontBox{display:grid;grid-template-columns:1fr 1fr auto;gap:12px 18px;align-items:end;background:#f5f7f1;border-radius:14px;margin:0 0 16px;padding:16px 20px;scroll-margin-top:86px}
+#fontBox label{min-width:0;margin:0;font-weight:600}
+#fontBox select{display:block;background:white;width:100%;border-radius:8px;padding:8px;margin-top:5px;border:1px solid #d7e0d1;font:normal 15px/1.5 system-ui;color:var(--ink);cursor:pointer}
+#fontBox small{grid-column:1/-1}
+#fontBox a{text-decoration:underline;text-underline-offset:3px}
+.bodytext{white-space:pre-wrap;overflow-wrap:anywhere;outline:none;min-height:1.9em;cursor:text}
+.bodytext:empty:before{content:attr(data-placeholder);color:#8c9789;pointer-events:none}
+.bodytext:focus-visible{outline:none}
+#formatBar{position:fixed;z-index:16;padding:5px;border-radius:12px;border:1px solid #d9dfd3;background:white;box-shadow:0 4px 18px #19291424;max-width:calc(100vw - 12px);max-height:65vh;overflow:auto;user-select:none;-webkit-user-select:none}
+.rowTools,#type,.palette{display:flex;gap:2px}
+.rowTools button{font:17px Georgia,serif;min-width:34px;min-height:35px;padding:4px 8px;border-radius:6px;gap:1px}
+.rowTools button[data-panel=colors] span{border-bottom:3px solid #d2ac47}
+#formatBar button[aria-pressed=true],#formatBar button[aria-expanded=true]{background-color:#e2ecd7;color:#2b4720}
+#type,#colors{margin-top:5px;padding:7px 3px 3px;border-top:1px solid var(--line)}
+#type{display:grid;grid-template-columns:1fr 1fr}
+#type button{padding:7px;text-align:left}
+#colors small{display:block;padding:3px 5px}
+.palette{justify-content:space-between}
+.palette button{border-radius:6px;font-weight:bold;padding:0;width:31px;height:31px;font-size:17px}
+.palette span{width:24px;border-radius:5px;line-height:24px}
+.palette button[aria-pressed=true]{outline:2px solid #526443}
+@media(max-width:680px){
+  #fontBox{grid-template-columns:1fr 1fr;gap:10px;padding:12px;margin-left:-18px}
+  #fontBox select{font-size:14px;padding:6px 2px}
+  #fontBox small{font-size:12px}
+  #fontBox #resetType{grid-column:1/-1;justify-self:start;padding:0}
+  .rowTools button{min-width:32px}
 }

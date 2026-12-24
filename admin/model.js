@@ -1,6 +1,6 @@
+import {escapeText,richText,faceClass,fontLinks} from './typography.js';
 export const site = 'https://key04604-eng.github.io/key04604-ing/';
-export const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-export const fmt = s => esc(s).replace(/\*\*([^*\n]+)\*\*/g,'<strong>$1</strong>').replace(/\n/g,'<br>');
+export const esc=escapeText;
 export const flat = blocks => blocks.flatMap(b => b.type === 'columns' ? b.cells.flat() : b);
 export const displayTitle = p => p.short.trim() || p.title.trim() || '未命名文章';
 export const summary = p => p.summary.trim() || (flat(p.blocks).find(b=>b.type==='p' && b.text.trim())?.text || '').replaceAll('**','').slice(0,90);
@@ -33,10 +33,10 @@ export function validate(p) {
   if([...assets(p)].some(s=>!photoPath(s))) throw Error('圖片位置不正確。');
 }
 function blockHTML(b,p,media) {
-  const txt=fmt(b.text);
+  const txt=richText(b);
   switch(b.type) {
     case 'p': return txt?'<p'+(b.indent?' class="indent"':'')+'>'+txt+'</p>':'';
-    case 'heading': return txt?'<h2>'+txt+'</h2>':'';
+    case 'heading': return txt?'<h2 class="'+faceClass(p.titleFace||p.bodyFace)+'">'+txt+'</h2>':'';
     case 'quote': return txt?'<blockquote>'+txt+'</blockquote>':'';
     case 'space': return '<div class="break" aria-hidden="true"></div>';
     case 'rule': return '<hr>';
@@ -58,7 +58,7 @@ function blockHTML(b,p,media) {
 }
 export function essay(p,media) {
   const date=p.blocks.some(b=>b.type==='date')?'':blockHTML({type:'date'},p,media);
-  return '<article><header><div class="category">專欄　／　'+esc(p.category||'隨筆')+'</div><h1>'+esc(p.title||'未命名文章')+'</h1></header>\n<div class="essay-body">'+date+'\n'+p.blocks.map(b=>blockHTML(b,p,media)).join('\n')+'\n</div></article>';
+  return '<article><header><div class="category">專欄　／　'+esc(p.category||'隨筆')+'</div><h1 class="'+faceClass(p.titleFace)+'">'+esc(p.title||'未命名文章')+'</h1></header>\n<div class="essay-body'+(faceClass(p.bodyFace)?' '+faceClass(p.bodyFace):'')+'">'+date+'\n'+p.blocks.map(b=>blockHTML(b,p,media)).join('\n')+'\n</div></article>';
 }
 export function articleHTML(p,posts) {
   const next=posts[(posts.indexOf(p)+1)%posts.length];
@@ -75,6 +75,8 @@ export function articleHTML(p,posts) {
   <link rel="canonical" href="${url}">
   <link rel="icon" href="../favicon.png">
   <link rel="stylesheet" href="column.css">
+  <link rel="stylesheet" href="typography.css">
+  ${fontLinks(p)}
   <meta property="og:locale" content="zh_TW">
   <meta property="og:type" content="article">
   <meta property="og:site_name" content="林鈺晴｜專欄">
