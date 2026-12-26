@@ -38,6 +38,7 @@ export async function publish(api,post,media,status) {
   const old=catalog.posts.find(p=>p.slug===post.slug);
   if(catalog.version!==1||old?.sha!==post.sha||files.get(page)!==post.sha) throw Error(conflict);
   const p=structuredClone(post);
+  delete p.layoutBase;
   const posts=[p,...catalog.posts.filter(q=>q.slug!==p.slug)].sort((a,b)=>b.date.localeCompare(a.date));
   const homepage=homeHTML(home,posts);
   const changes=[];

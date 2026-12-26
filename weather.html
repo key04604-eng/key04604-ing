@@ -139,7 +139,7 @@
   <header class="wrap">
     <nav aria-label="頁面導覽">
       <a class="brand" href="index.html">林鈺晴</a>
-      <a class="back" href="index.html">← 回到首頁</a>
+      <a class="back" href="index.html">← 回首頁</a>
     </nav>
   </header>
 
@@ -148,7 +148,7 @@
       <div class="hero-copy">
         <div class="eyebrow">Weather Notes</div>
         <h1>今天適合<br>怎麼過？</h1>
-        <p class="lead">看即時天氣，也順便幫你把「要不要帶傘、穿什麼、能不能跑步、晚上適不適合出門」一起想完。</p>
+        <p class="lead">查看即時天氣、出門建議與未來一週預報。</p>
         <div class="location-row">
           <div class="location-name" id="locationName">台北</div>
           <button class="loc-btn" id="locationBtn" type="button">使用我的位置</button>
@@ -176,7 +176,7 @@
       </article>
     </section>
 
-    <div class="error-box" id="errorBox" role="alert"></div>
+    <div class="error-box" id="errorBox" role="alert"><span id="failure"></span> <button type="button" class="loc-btn" id="retry">重新載入</button></div>
 
     <section aria-labelledby="adviceTitle">
       <h2 class="section-title" id="adviceTitle">今天的小建議</h2>
@@ -264,20 +264,34 @@
     return `https://api.open-meteo.com/v1/forecast?${params.toString()}`;
   }
 
+  let previous=null;
+  const panels=[document.querySelector('.current-card'),els.adviceGrid.parentElement,document.querySelector('section[aria-labelledby="forecastTitle"]')];
   async function loadWeather(lat, lon, name) {
+    els.locationBtn.disabled=true;
+    const controller=new AbortController();
+    const limit=setTimeout(()=>controller.abort(),12000);
     els.errorBox.style.display = 'none';
     els.status.textContent = `正在更新${name}天氣⋯`;
     try {
-      const response = await fetch(apiUrl(lat, lon), { cache: 'no-store' });
+      const response = await fetch(apiUrl(lat, lon), { cache: 'no-store',signal:controller.signal });
       if (!response.ok) throw new Error(`HTTP ${response.status}`);
       const data = await response.json();
+      if(!data.current||!data.daily?.time?.length)throw Error('缺少天氣資料');
       renderWeather(data, name);
+      previous={data,name};
+      panels.forEach(p=>p.style.removeProperty('display'));
       els.status.textContent = `目前顯示${name}天氣。`;
     } catch (error) {
       console.error(error);
-      els.errorBox.textContent = '天氣資料暫時載入失敗，請稍後重新整理頁面。';
+      if(previous)renderWeather(previous.data,previous.name);
+      else panels.forEach(p=>p.style.display='none');
+      document.getElementById('failure').textContent=name+'天氣暫時無法載入。';
+      document.getElementById('retry').onclick=()=>loadWeather(lat,lon,name);
       els.errorBox.style.display = 'block';
-      els.status.textContent = '更新失敗。';
+      els.status.textContent=previous?'仍顯示上次的'+previous.name+'天氣。':'尚未取得天氣資料。';
+    } finally {
+      clearTimeout(limit);
+      els.locationBtn.disabled=false;
     }
   }
 
@@ -369,21 +383,22 @@
     }
     els.locationBtn.disabled = true;
     els.locationBtn.textContent = '正在取得位置⋯';
+    document.getElementById('retry').disabled=true;
     els.status.textContent = '正在向瀏覽器取得你的所在地⋯';
 
     navigator.geolocation.getCurrentPosition(
       pos => {
+        document.getElementById('retry').disabled=false;
         const { latitude, longitude } = pos.coords;
         loadWeather(latitude, longitude, '目前位置');
-        els.locationBtn.disabled = false;
         els.locationBtn.textContent = '重新取得我的位置';
       },
       err => {
-        console.warn(err);
+        document.getElementById('retry').disabled=false;
         const message = err.code === 1
-          ? '沒有取得定位權限，仍顯示台北天氣。'
-          : '暫時無法取得位置，仍顯示台北天氣。';
-        els.status.textContent = message;
+          ? '沒有取得定位權限。'
+          : '暫時無法取得位置。';
+        els.status.textContent = message+(previous?'仍顯示上次的'+previous.name+'天氣。':'');
         els.locationBtn.disabled = false;
         els.locationBtn.textContent = '使用我的位置';
       },

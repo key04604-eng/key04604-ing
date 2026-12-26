@@ -376,7 +376,15 @@
     .star-links a.ghost-btn{font-size:.94rem;display:inline-flex;align-items:center;justify-content:center}
     .star-links a:is(:hover,:focus-visible){text-decoration:underline}
   </style>
-<link rel="stylesheet" href="ching-tools.css?v=1222"></head>
+<link rel="stylesheet" href="ching-tools.css?v=1222"><style>
+[hidden]{display:none!important}
+.draw-area.waiting{grid-template-columns:1fr}
+.waiting .fortune-box{min-height:0;padding-block:22px}
+.waiting .fortune-symbol{width:86px;height:86px;font-size:45px;margin-bottom:12px}
+.waiting .fortune-level{font-size:25px}
+.fortune-summary:empty,.fortune-title:empty{display:none}
+@media(prefers-reduced-motion:reduce){.fortune-symbol.spinning{animation:none}}
+</style></head>
 
 <body>
   <header class="wrap">
@@ -409,21 +417,21 @@
       </p>
     </section>
 
-    <section class="draw-area">
+    <section class="draw-area waiting">
       <div class="fortune-box">
         <div>
           <div class="fortune-symbol" id="fortuneSymbol">？</div>
           <div class="date-label" id="dateLabel"></div>
           <div class="aspect-label" id="aspectLabel">WORK</div>
           <div class="fortune-level" id="fortuneLevel">今天的籤還沒打開</div>
-          <div class="fortune-title" id="fortuneTitle">默想好問題後，就可以開始抽籤</div>
-          <p class="fortune-summary" id="fortuneSummary">沒有科學根據，只有一點生活靈感。把它當作今天的小提示就好。</p>
+          <div class="fortune-title" id="fortuneTitle" role="status"></div>
+          <p class="fortune-summary" id="fortuneSummary"></p>
           <button class="draw-btn" id="drawBtn" type="button">開始抽籤</button>
           <button class="redraw-btn" id="redrawBtn" type="button" hidden>同一面向再抽一次</button>
         </div>
       </div>
 
-      <div class="recommendations" id="recommendations" aria-live="polite">
+      <div class="recommendations" hidden id="recommendations" aria-live="polite">
         <article class="rec-card">
           <div class="rec-icon">🍜</div>
           <div class="rec-label">今日餐點</div>
@@ -459,7 +467,7 @@
       </div>
     </section>
 
-    <div class="share-row">
+    <div class="share-row" id="resultActions" hidden>
       <button class="ghost-btn" id="copyBtn" type="button">複製今日結果</button>
       <button class="ghost-btn" id="shareBtn" type="button">分享今日運勢</button>
     </div>
@@ -472,7 +480,7 @@
     </nav>
 
     <div class="notice">
-      本工具為輕鬆娛樂用途，籤運與推薦皆為隨機生成，不代表實際預測、醫療、財務或其他專業建議。
+      籤運與推薦隨機產生，僅供娛樂。
     </div>
   </main>
 
@@ -1048,13 +1056,19 @@
         };
       }
 
+      function showResults(visible){
+        document.querySelector('.draw-area').classList.toggle('waiting',!visible);
+        document.getElementById('recommendations').hidden=!visible;
+        document.getElementById('resultActions').hidden=!visible;
+      }
       function resetDisplayForAspect() {
+        showResults(false);
         currentResult = null;
         fortuneSymbol.textContent = '？';
         fortuneSymbol.classList.remove('spinning');
         fortuneLevel.textContent = '今天的籤還沒打開';
-        fortuneTitle.textContent = '默想好問題後，就可以開始抽籤';
-        fortuneSummary.textContent = '沒有科學根據，只有一點生活靈感。把它當作今天的小提示就好。';
+        fortuneTitle.textContent = '';
+        fortuneSummary.textContent = '';
         foodValue.textContent = '等待抽籤';
         foodNote.textContent = '今天吃什麼，交給籤來決定一點點。';
         placeValue.textContent = '等待抽籤';
@@ -1071,6 +1085,7 @@
       }
 
       function render(result) {
+        showResults(true);
         currentResult = result;
 
         fortuneSymbol.textContent = result.fortune.symbol;
@@ -1099,6 +1114,7 @@
         selectedAspect = aspect;
         aspectButtons.forEach(btn => {
           btn.classList.toggle('active', btn.dataset.aspect === aspect);
+          btn.setAttribute('aria-pressed',btn.dataset.aspect===aspect);
         });
 
         aspectLabel.textContent = aspectCodes[aspect];
@@ -1115,6 +1131,7 @@
         if (isRolling) return;
 
         isRolling = true;
+        showResults(false);drawBtn.textContent='抽籤中…';
         drawBtn.disabled = true;
         redrawBtn.hidden = true;
         fortuneSymbol.classList.add('spinning');
@@ -1143,7 +1160,7 @@
           render(result);
 
           isRolling = false;
-        }, 1600);
+        }, matchMedia('(prefers-reduced-motion: reduce)').matches?0:1600);
       }
 
       function loadTodayForAspect() {

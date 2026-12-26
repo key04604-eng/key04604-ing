@@ -404,13 +404,14 @@
     .footer-note{color:#59674e}
     @media(hover:hover){.choice:hover:not(:disabled),.btn.secondary:hover:not(:disabled){background:#fff1be;color:var(--ink);border-color:#d6b452}}
   </style>
-</head>
+<style>.home-link{display:inline-flex;padding:10px 15px;background:white;color:var(--leaf);border:1px solid var(--stroke);border-radius:24px;text-decoration:none;font-size:14px;margin:0 0 14px;font-weight:700}.home-link:hover{background:var(--gold)}</style></head>
 
 <body>
   <main class="app">
+    <a class="home-link" href="index.html">← 回首頁</a>
     <section class="machine">
       <h1 class="title">RPS LINK</h1>
-      <p class="sub">黑白機連線猜拳｜2～3 人｜Firebase Realtime Database</p>
+      <p class="sub">黑白機連線猜拳｜2～3 人</p>
 
       <div class="pixel-line" aria-hidden="true"></div>
 
@@ -439,7 +440,7 @@
         <div class="two">
           <input
             class="input"
-            id="roomCodeInput"
+            id="roomCodeInput" aria-label="4 位數房號"
             inputmode="numeric"
             pattern="[0-9]*"
             maxlength="4"
@@ -450,7 +451,7 @@
           </button>
         </div>
 
-        <p class="status" id="lobbyStatus"></p>
+        <p class="status" role="status" id="lobbyStatus"></p>
       </section>
 
       <section class="screen hidden" id="roomScreen">
@@ -505,12 +506,10 @@
           </button>
         </div>
 
-        <p class="status" id="roomStatus"></p>
+        <p class="status" role="status" id="roomStatus"></p>
       </section>
 
-      <p class="footer-note">
-        Firebase Modular SDK 版｜join fix v2。建議上傳 GitHub Pages 後，用兩台裝置測試連線。
-      </p>
+      
     </section>
   </main>
 

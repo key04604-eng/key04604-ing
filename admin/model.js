@@ -94,6 +94,7 @@ export function articleHTML(p,posts) {
   <link rel="icon" href="../favicon.png">
   <link rel="stylesheet" href="column.css?v=3">
   <link rel="stylesheet" href="typography.css">
+  <script defer src="viewer.js"></script>
   ${fontLinks(p)}
   <meta property="og:locale" content="zh_TW">
   <meta property="og:type" content="article">

@@ -153,3 +153,15 @@
 .essay-body .columns figure:has(+ .external) {margin-bottom:10px}
 .essay-body .columns > div > figure > .photo {margin:0}
 .column-card:not(:has(img)) {background:#f5f7f0;border-radius:18px;padding:24px}
+
+html.viewing {overflow:hidden}
+.essay-body a.photo {cursor:zoom-in}
+dialog.viewer {padding:0;border:0;max-width:none;max-height:none;width:100%;height:100%;background:transparent;color:white}
+dialog.viewer[open] {display:flex;flex-direction:column}
+.viewer::backdrop {background:rgba(18,26,19,.94)}
+.viewer-bar {display:flex;align-items:center;justify-content:center;gap:clamp(4px,1vw,14px);padding:12px 4px;font:14px system-ui;flex-wrap:wrap}
+.viewer-bar button,.essay .viewer-bar a {padding:10px;color:white;background:#33402f;border:1px solid #809677;cursor:pointer;border-radius:24px;font:inherit;text-decoration:none;min-width:42px}
+.viewer-bar button:hover,.essay .viewer-bar a:hover {background:#526441;color:white}
+.viewer-content {flex:1;min-height:0;display:flex;overflow:auto;overscroll-behavior:contain;padding:0 0 16px}
+.viewer-content img {margin:auto;display:block;max-width:96%;max-height:100%;cursor:zoom-in;flex:none}
+.viewer-content.zoomed img {max-width:none;max-height:none;min-width:145%;cursor:zoom-out}

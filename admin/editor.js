@@ -1,6 +1,6 @@
 import {faces,face,faceClass,colors,richText,normalize,fontURLs,fontLinks,common,format,parts,write} from './typography.js';
-import {readingOptions,readingValue,esc,flat,src,assets,displayTitle,cover,dateText,essay,move,validate,validSlug,photoPath,site} from './model.js?v=3';
-import {client,publish} from './publish.js?v=3';
+import {readingOptions,readingValue,esc,flat,src,assets,displayTitle,cover,dateText,essay,move,validate,validSlug,photoPath,site} from './model.js?v=4';
+import {client,publish} from './publish.js?v=4';
 
 const $=id=>document.getElementById(id);
 const html=(id,s)=>$(id).innerHTML=s;
@@ -92,6 +92,18 @@ function showCover(){
 function load(p,images={}) {
   clearTimeout(saveTimer);
   post=structuredClone(p);
+  // Only the two unchanged article bodies migrated to the inline viewer.
+  const current=catalog.posts.find(q=>q.slug===post.slug);
+  if(current?.layoutBase && post.sha===current.layoutBase){
+    post.sha=current.sha;
+    for(const b of flat(post.blocks)){
+      if(b.type==='link' && b.text==='貧窮人的台北｜Facebook 原圖'){
+        const updated=flat(current.blocks).find(x=>x.type==='link'&&x.url===b.url);
+        if(updated)b.text=updated.text;
+      }
+    }
+  }
+  $('hint').open=false;
   flat(post.blocks).forEach(normalize);
   fontBox(false);
   for(const id of ['titleFace','bodyFace']) $(id).value=post[id]=face(post[id]);
@@ -193,12 +205,31 @@ function insert(type,list,i,replace=false){
 function addMenu(btn,list,i,replace=false) {
   menu(btn,Object.entries(types).filter(([type])=>list===post.blocks||type!=='columns').map(([type,name])=>[name,()=>insert(type,list,i,replace)]));
 }
+function destinations(btn,list,i,b){
+  const choices=[];
+  if(b.type==='columns'||b.type==='date')return choices;
+  const groups=post.blocks.filter(x=>x.type==='columns');
+  groups.forEach((group,index)=>{
+    const prefix=groups.length>1?'第 '+(index+1)+' 組・':'';
+    if(group.cells.includes(list)){
+      const parent=post.blocks.indexOf(group);
+      choices.push(['移到雙欄上方',()=>act(()=>move(list,i,post.blocks,parent),b)],
+                   ['移到雙欄下方',()=>act(()=>move(list,i,post.blocks,parent+1),b)]);
+    }
+    group.cells.forEach((cell,n)=>{
+      if(cell!==list)choices.push([prefix+'移至'+(n?'右':'左')+'欄',()=>act(()=>move(list,i,cell,cell.length),b)]);
+    });
+  });
+  return choices
+}
 function blockMenu(btn,{list,i,b}){
+  const places=destinations(btn,list,i,b);
   const normal=['p','heading','quote'].includes(b.type);
   menu(btn,[
     ['＋ 在下方新增',()=>addMenu(btn,list,i+1)],
     i>0 && ['↑ 上移',()=>act(()=>move(list,i,list,i-1),b)],
     i<list.length-1 && ['↓ 下移',()=>act(()=>move(list,i,list,i+2),b)],
+    places.length>0 && ['移動到其他欄位…',()=>menu(btn,places)],
     b.type==='columns'&&['交換左右欄',()=>act(()=>b.cells.reverse(),b)],
     b.type==='columns'&&['轉成單欄',()=>act(()=>list.splice(i,1,...b.cells.flat()))],
     normal && ['轉換文字樣式',()=>menu(btn,['p','heading','quote'].map(t=>[types[t],()=>act(()=>b.type=t,b)]))],
@@ -219,9 +250,12 @@ $('blocks').onclick=e=>{
     case 'grip':if(!suppress)blockMenu(btn,r);break;
   }
 };
+on('insertMore',()=>menu($('insertMore'),['quote','link','columns','rule','space'].map(type=>[types[type],()=>insertTool(type)])));
 on('append',()=>addMenu($('append'),post.blocks,post.blocks.length));
 $('tools').onclick=e=>{
-  const type=e.target.closest('button')?.dataset.add;if(!type)return;
+  const type=e.target.closest('button')?.dataset.add;if(type)insertTool(type);
+};
+function insertTool(type){
   const r=refs.find(r=>r.b===active && (type!=='columns'||r.list===post.blocks)) || (post.blocks.length===1 && post.blocks[0].type==='p'&&!post.blocks[0].text ? refs[0]:null);
   const replace=r?.b.type==='p'&&!r.b.text;
   insert(type,r?.list||post.blocks,r?r.i+(replace?0:1):post.blocks.length,replace);
@@ -593,7 +627,7 @@ on('more',()=>menu($('more'),[
   undo&&['還原區塊操作',restore],
   ['匯出草稿（含新圖）',download],
   ['匯入草稿',()=>$('importBtn').click()],
-  ['編輯說明',()=>message('編輯說明','按 Enter 新增段落，Shift + Enter 換行。點「Aa 字型」搭配標題與內文字型、調整內文字級、行距和字距。選取一段文字即可調整字型、粗斜體、底線、刪除線、文字顏色和螢光筆。拖曳 ⠿ 排序或移進雙欄，點 ⠿ 可轉換樣式或設為封面。草稿只存在這台裝置的瀏覽器，清除網站資料前請先匯出。')],
+  ['編輯說明',()=>message('編輯說明','按 Enter 新增段落，Shift + Enter 換行。點「Aa 字型」搭配標題與內文字型、調整內文字級、行距和字距。選取一段文字即可調整字型、粗斜體、底線、刪除線、文字顏色和螢光筆。拖曳 ⠿ 排序或移進雙欄。點 ⠿ 可移動到其他欄位、轉換樣式或設為封面。草稿只存在這台裝置的瀏覽器，清除網站資料前請先匯出。')],
   drafts.has(post.slug)&&['捨棄本機草稿',()=>message('捨棄本機草稿？','此操作會刪除這份草稿及未發布的圖片，已發布的文章會保留。',discard)]
 ]));
 

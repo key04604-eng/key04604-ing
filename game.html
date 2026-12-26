@@ -47,19 +47,28 @@
     .nickname-input::placeholder{color:#65705d}
     .game-over-panel h2{background:white}
   </style>
-</head>
+<style>
+#pauseGame{display:block;margin:10px auto 0;padding:8px 18px;color:#425335;border:1px solid #cad4c0;border-radius:24px;background:white;font:inherit;cursor:pointer}
+#pauseGame[hidden],.touchHint{display:none}
+.overlay .panel{max-height:100%;overflow:auto}
+@media(hover:none),(pointer:coarse),(max-width:760px){.keyboardHint{display:none}.touchHint{display:block}}
+</style></head>
 <body>
   <main class="shell">
     <div class="topbar"><h1 class="title">GALAXIAN 小蜜蜂</h1><a class="home" href="index.html">← 回首頁</a></div>
     <section class="hud" aria-label="遊戲資訊"><div class="hud-box">分數：<span id="score">0</span></div><div class="hud-box">最高分：<span id="highScore">0</span></div></section>
     <div class="mobile-status" aria-label="手機遊戲資訊"><a class="home" href="index.html">← 回首頁</a><div class="mobile-stat">分數：<span id="mobileScore">0</span></div><div class="mobile-stat">最高分：<span id="mobileHighScore">0</span></div></div>
     <div class="game-wrap">
-      <canvas id="game" width="480" height="600" aria-label="Galaxian 小蜜蜂遊戲畫面"></canvas><div class="scanlines"></div>
-      <div class="overlay" id="startOverlay"><div class="panel"><h2>準備出擊</h2><p>你有 <strong>5 次生命</strong></p><p>以下情況會扣 1 次生命：</p><p>・被敵方子彈擊中<br>・直接撞到敵機<br>・敵機突破底線</p><p>受傷後會短暫無敵並閃爍復活</p><p>← → 移動</p><p>空白鍵發射</p><p>手機請使用下方觸控按鈕</p><button class="btn" id="startBtn">開始遊戲</button></div></div>
+      <canvas id="game" tabindex="-1" width="480" height="600" aria-label="Galaxian 小蜜蜂遊戲畫面"></canvas><div class="scanlines"></div>
+      <div class="overlay" id="startOverlay"><div class="panel"><h2>準備出擊</h2><p>你有 <strong>5 次生命</strong>，擊落敵機可得分。</p>
+<p>中彈、撞到敵機或敵機突破底線<br>各扣 1 次生命，復活後短暫無敵。</p>
+<p class="keyboardHint">← → 移動　空白鍵發射　P 暫停</p>
+<p class="touchHint">用下方按鈕移動與發射</p>
+<button class="btn" id="startBtn">開始遊戲</button></div></div>
       <div class="overlay hidden" id="gameOverOverlay"><div class="panel game-over-panel"><h2>遊戲結束</h2><p>本次分數：<strong id="finalScore">0</strong></p><p>最高分：<strong id="finalHighScore">0</strong></p><div class="score-submit"><label for="nicknameInput">輸入暱稱，將分數存到雲端排行榜</label><input class="nickname-input" id="nicknameInput" type="text" maxlength="20" autocomplete="nickname" placeholder="最多 20 個字" /><button class="btn save-btn" id="saveScoreBtn">儲存分數</button><p class="save-status" id="saveStatus" aria-live="polite"></p></div><button class="btn" id="restartBtn">重新開始</button></div></div>
     </div>
     <div class="touch-controls" aria-label="手機觸控操作"><button class="touch-btn" id="leftBtn" aria-label="向左">←</button><button class="touch-btn" id="rightBtn" aria-label="向右">→</button><button class="touch-btn fire" id="fireBtn" aria-label="發射">發射</button></div>
-    <p class="hint"><span class="desktop-only">電腦：← → 移動，空白鍵發射。</span> 擊落敵機可得分；被子彈擊中、撞到敵機或敵機突破底線都會扣 1 次生命。</p>
+    <button type="button" id="pauseGame" hidden>暫停遊戲</button>
     <section class="leaderboard" aria-label="雲端排行榜"><h2>雲端前 10 名</h2><ol class="leaderboard-list" id="leaderboardList"><li class="leaderboard-loading">讀取中…</li></ol></section>
   </main>
 <script>
@@ -79,10 +88,22 @@ function syncHud(){scoreEl.textContent=score;mobileScoreEl.textContent=score;hig
 function enemyMoveFactor(){return Math.min(1.8,.5+(wave-1)*.1)}
 function resetGame(){score=0;wave=0;lives=MAX_LIVES;invincibleTimer=0;bullets=[];enemyBullets=[];particles=[];formationTime=0;enemyFireTimer=.9;nextDiveTimer=1.2;fireCooldown=0;player={x:W/2,y:H-58,w:36,h:32,speed:245};syncHud();spawnWave()}
 function spawnWave(){wave++;enemies=[];const cols=8,rows=4,gapX=46,gapY=40,startX=W/2-((cols-1)*gapX)/2,startY=86,moveFactor=enemyMoveFactor();for(let r=0;r<rows;r++)for(let c=0;c<cols;c++)enemies.push({baseX:startX+c*gapX,baseY:startY+r*gapY,x:startX+c*gapX,y:startY+r*gapY,w:28,h:24,alive:true,type:r%3,row:r,col:c,diving:false,diveT:0,diveSide:Math.random()<.5?-1:1,speed:(1+wave*.08)*moveFactor})}
-function startGame(){resetGame();scoreSubmitted=false;saveScoreBtn.disabled=false;nicknameInput.disabled=false;saveStatus.textContent='';saveStatus.className='save-status';running=true;startOverlay.classList.add('hidden');gameOverOverlay.classList.add('hidden');lastTime=performance.now();requestAnimationFrame(loop)}
-function endGame(){if(!running)return;running=false;if(score>highScore){highScore=score;localStorage.setItem(HIGH_KEY,String(highScore));syncHud()}finalScoreEl.textContent=score;finalHighScoreEl.textContent=highScore;saveScoreBtn.disabled=false;nicknameInput.disabled=false;saveStatus.textContent='';saveStatus.className='save-status';gameOverOverlay.classList.remove('hidden');loadLeaderboard();setTimeout(()=>nicknameInput.focus(),80)}
+const pauseGame=document.getElementById('pauseGame');
+let paused=false;
+function flipPause(){
+ if(!running)return;
+ paused=!paused;
+ keys.left=keys.right=keys.fire=false;
+ lastTime=performance.now();
+ pauseGame.textContent=paused?'繼續遊戲':'暫停遊戲';
+ if(!paused)canvas.focus({preventScroll:true});
+}
+pauseGame.onclick=flipPause;
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&running&&!paused)flipPause()});
+function startGame(){paused=false;pauseGame.hidden=false;pauseGame.textContent='暫停遊戲';canvas.focus({preventScroll:true});resetGame();scoreSubmitted=false;saveScoreBtn.disabled=false;nicknameInput.disabled=false;saveStatus.textContent='';saveStatus.className='save-status';running=true;startOverlay.classList.add('hidden');gameOverOverlay.classList.add('hidden');lastTime=performance.now();requestAnimationFrame(loop)}
+function endGame(){if(!running)return;pauseGame.hidden=true;running=false;if(score>highScore){highScore=score;localStorage.setItem(HIGH_KEY,String(highScore));syncHud()}finalScoreEl.textContent=score;finalHighScoreEl.textContent=highScore;saveScoreBtn.disabled=false;nicknameInput.disabled=false;saveStatus.textContent='';saveStatus.className='save-status';gameOverOverlay.classList.remove('hidden');loadLeaderboard();setTimeout(()=>nicknameInput.focus(),80)}
 function takeLifeHit(){if(!running||invincibleTimer>0)return;lives--;explode(player.x,player.y,palette.cyan);syncHud();if(lives<=0){endGame();return}player.x=W/2;player.y=H-58;enemyBullets=[];invincibleTimer=INVINCIBLE_SECONDS}
-function shoot(){if(fireCooldown>0||!running)return;bullets.push({x:player.x,y:player.y-18,vy:-430,w:4,h:12});fireCooldown=.18}
+function shoot(){if(fireCooldown>0||!running||paused)return;bullets.push({x:player.x,y:player.y-18,vy:-430,w:4,h:12});fireCooldown=.18}
 function enemyShoot(e){enemyBullets.push({x:e.x,y:e.y+14,vy:165+wave*6,vx:(player.x-e.x)*.09,w:4,h:10})}
 function explode(x,y,color){for(let i=0;i<14;i++){const a=Math.random()*Math.PI*2,s=35+Math.random()*110;particles.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,life:.35+Math.random()*.45,max:.8,color})}}
 function rectHit(a,b){return Math.abs(a.x-b.x)<(a.w+b.w)/2&&Math.abs(a.y-b.y)<(a.h+b.h)/2}
@@ -99,14 +120,18 @@ function drawBackground(){ctx.fillStyle='#223322';ctx.fillRect(0,0,W,H);for(cons
 function drawPlayer(){if(invincibleTimer>0&&Math.floor(invincibleTimer*12)%2===0)return;drawPixelSprite(playerSprite,player.x-18,player.y-16,4,{C:palette.cyan,W:palette.white,P:palette.pink})}
 function drawEnemy(e){const s=enemySprites[e.type],m=e.type===0?{P:palette.pink,W:palette.white}:e.type===1?{Y:palette.yellow,W:palette.white}:{G:palette.green,W:palette.white};drawPixelSprite(s,e.x-14,e.y-12,4,m)}
 function draw(){drawBackground();enemies.forEach(e=>{if(e.alive)drawEnemy(e)});bullets.forEach(b=>{pixelRect(b.x-2,b.y-6,4,12,palette.cyan);pixelRect(b.x-1,b.y-9,2,4,palette.white)});enemyBullets.forEach(b=>{pixelRect(b.x-2,b.y-5,4,10,palette.pink);pixelRect(b.x-1,b.y+4,2,4,palette.yellow)});particles.forEach(p=>{ctx.globalAlpha=Math.max(0,p.life/p.max);pixelRect(p.x,p.y,3,3,p.color)});ctx.globalAlpha=1;if(player)drawPlayer();ctx.fillStyle='rgba(235,247,213,.8)';ctx.font='12px "Courier New", monospace';ctx.fillText(`第 ${wave||1} 波`,12,20);ctx.fillStyle=lives<=1?palette.red:palette.green;ctx.fillText(`生命 ${lives}/${MAX_LIVES}`,12,38)}
-function loop(now){if(!running)return;const dt=Math.min(.033,(now-lastTime)/1000||0);lastTime=now;update(dt);draw();if(running)requestAnimationFrame(loop)}
+function loop(now){if(!running)return;const dt=Math.min(.033,(now-lastTime)/1000||0);lastTime=now;if(!paused){update(dt);draw()}if(running)requestAnimationFrame(loop)}
 function renderLeaderboard(target,ranking){target.innerHTML='';if(!Array.isArray(ranking)||ranking.length===0){const li=document.createElement('li');li.className='leaderboard-empty';li.textContent='目前還沒有排行榜資料';target.appendChild(li);return}ranking.slice(0,10).forEach((item,index)=>{const li=document.createElement('li');li.className='leaderboard-row';const rank=document.createElement('span'),name=document.createElement('span'),points=document.createElement('span');rank.className='leaderboard-rank';name.className='leaderboard-name';points.className='leaderboard-score';rank.textContent=`#${Number(item.rank)||index+1}`;name.textContent=String(item.nickname||'匿名玩家');points.textContent=Number(item.score||0).toLocaleString('zh-TW');li.append(rank,name,points);target.appendChild(li)})}
 function setLeaderboardMessage(message,kind='loading'){leaderboardList.innerHTML='';const li=document.createElement('li');li.className=kind==='empty'?'leaderboard-empty':'leaderboard-loading';li.textContent=message;leaderboardList.appendChild(li)}
 async function loadLeaderboard(){setLeaderboardMessage('讀取排行榜中…');try{const response=await fetch(`${API_URL}?action=top10&_=${Date.now()}`,{method:'GET',cache:'no-store',redirect:'follow'});if(!response.ok)throw new Error(`HTTP ${response.status}`);const data=await response.json();if(!data.success)throw new Error(data.message||'讀取失敗');renderLeaderboard(leaderboardList,data.ranking)}catch(error){console.error('排行榜讀取失敗：',error);setLeaderboardMessage('排行榜暫時無法讀取','empty')}}
 async function submitScore(){if(scoreSubmitted)return;const nickname=nicknameInput.value.trim();if(!nickname){saveStatus.textContent='請先輸入暱稱';saveStatus.className='save-status error';nicknameInput.focus();return}if(nickname.length>20){saveStatus.textContent='暱稱最多 20 個字';saveStatus.className='save-status error';return}saveScoreBtn.disabled=true;nicknameInput.disabled=true;saveStatus.textContent='正在儲存分數…';saveStatus.className='save-status';try{const body=new URLSearchParams({nickname,score:String(score)});const response=await fetch(API_URL,{method:'POST',body,redirect:'follow'});if(!response.ok)throw new Error(`HTTP ${response.status}`);const data=await response.json();if(!data.success)throw new Error(data.message||'儲存失敗');scoreSubmitted=true;localStorage.setItem(NICK_KEY,nickname);saveStatus.textContent='分數已成功存入雲端排行榜！';saveStatus.className='save-status ok';if(Array.isArray(data.ranking)){renderLeaderboard(leaderboardList,data.ranking)}else{await loadLeaderboard()}}catch(error){console.error('分數儲存失敗：',error);saveStatus.textContent='儲存失敗，請稍後再試';saveStatus.className='save-status error';saveScoreBtn.disabled=false;nicknameInput.disabled=false}}
 saveScoreBtn.addEventListener('click',submitScore);nicknameInput.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();submitScore()}});
-window.addEventListener('keydown',e=>{if(['ArrowLeft','ArrowRight','Space'].includes(e.code))e.preventDefault();if(e.code==='ArrowLeft')keys.left=true;if(e.code==='ArrowRight')keys.right=true;if(e.code==='Space'){keys.fire=true;shoot()}},{passive:false});window.addEventListener('keyup',e=>{if(e.code==='ArrowLeft')keys.left=false;if(e.code==='ArrowRight')keys.right=false;if(e.code==='Space')keys.fire=false});
-function bindHold(id,key){const el=document.getElementById(id);const on=e=>{e.preventDefault();keys[key]=true;el.classList.add('active');if(key==='fire')shoot()},off=e=>{e.preventDefault();keys[key]=false;el.classList.remove('active')};el.addEventListener('pointerdown',on);el.addEventListener('pointerup',off);el.addEventListener('pointercancel',off);el.addEventListener('pointerleave',off)}bindHold('leftBtn','left');bindHold('rightBtn','right');bindHold('fireBtn','fire');startBtn.addEventListener('click',startGame);restartBtn.addEventListener('click',startGame);window.addEventListener('blur',()=>{keys.left=keys.right=keys.fire=false});makeStars();resetGame();draw();loadLeaderboard();})();
+window.addEventListener('keydown',e=>{
+ if(!running||e.target.closest('input,textarea,button,a,select,[contenteditable]')||e.ctrlKey||e.altKey||e.metaKey)return;
+ if(e.code==='KeyP'&&!e.repeat){flipPause();return}
+ if(paused)return;
+ if(['ArrowLeft','ArrowRight','Space'].includes(e.code))e.preventDefault();if(e.code==='ArrowLeft')keys.left=true;if(e.code==='ArrowRight')keys.right=true;if(e.code==='Space'){keys.fire=true;shoot()}},{passive:false});window.addEventListener('keyup',e=>{if(e.code==='ArrowLeft')keys.left=false;if(e.code==='ArrowRight')keys.right=false;if(e.code==='Space')keys.fire=false});
+function bindHold(id,key){const el=document.getElementById(id);const on=e=>{if(!running||paused)return;e.preventDefault();keys[key]=true;el.classList.add('active');if(key==='fire')shoot()},off=e=>{e.preventDefault();keys[key]=false;el.classList.remove('active')};el.addEventListener('pointerdown',on);el.addEventListener('pointerup',off);el.addEventListener('pointercancel',off);el.addEventListener('pointerleave',off)}bindHold('leftBtn','left');bindHold('rightBtn','right');bindHold('fireBtn','fire');startBtn.addEventListener('click',startGame);restartBtn.addEventListener('click',startGame);window.addEventListener('blur',()=>{keys.left=keys.right=keys.fire=false});makeStars();resetGame();draw();loadLeaderboard();})();
 </script>
 </body>
 </html>

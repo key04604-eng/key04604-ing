@@ -3,15 +3,15 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>桌面蕃茄鐘｜林鈺晴</title>
-  <meta name="description" content="可自訂類別、任務與時間，並統計每週專注時數與類別分配的桌面蕃茄鐘工具。" />
+  <title>桌面番茄鐘｜林鈺晴</title>
+  <meta name="description" content="可自訂類別、任務與時間，並統計每週專注時數與類別分配的桌面番茄鐘工具。" />
   <link rel="icon" type="image/png" sizes="32x32" href="favicon.png" />
   <link rel="apple-touch-icon" href="favicon.png" />
   <link rel="canonical" href="https://key04604-eng.github.io/key04604-ing/pomodoro.html" />
   <meta property="og:type" content="website" />
   <meta property="og:locale" content="zh_TW" />
   <meta property="og:site_name" content="林鈺晴｜個人工具" />
-  <meta property="og:title" content="桌面蕃茄鐘｜林鈺晴" />
+  <meta property="og:title" content="桌面番茄鐘｜林鈺晴" />
   <meta property="og:description" content="自訂類別、任務與時間，記錄每週專注時數與類別分配。" />
   <meta property="og:url" content="https://key04604-eng.github.io/key04604-ing/pomodoro.html" />
   <meta property="og:image" content="https://key04604-eng.github.io/key04604-ing/og.jpg" />
@@ -34,16 +34,22 @@ body .dial .timer.long{font-size:11.5cqi}
 .panel .status{text-align:center}
 .panel .quick[hidden],.dial [hidden]{display:none}
 .panel button:disabled{opacity:.55;cursor:default}
+</style><style>
+.panel [hidden]{display:none!important}
+.panel .timer-modes{max-width:410px}
+.panel .timer-modes button{padding-inline:5px;white-space:nowrap;font-size:15px}
+.panel .field{min-width:0}
+@media(max-width:410px){.panel .timer-modes button{font-size:13px}.panel .actions{display:grid;grid-template-columns:1fr 1fr}}
 </style></head>
 <body>
 <header class="wrap"><div class="topbar"><a class="brand" href="index.html">林鈺晴</a><a class="home" href="index.html">← 回首頁</a></div></header>
 <main class="wrap">
-  <h1>桌面蕃茄鐘</h1><p class="sub">記錄你把時間花在哪裡，而不只是倒數 25 分鐘。</p>
+  <h1>桌面番茄鐘</h1><p class="sub">記錄專注時間，回顧這週的時間分配。</p>
   <div class="layout">
     <section class="panel">
       <div class="timer-modes" role="group" aria-label="計時模式">
         <button type="button" data-mode="down" aria-pressed="true">倒數</button>
-        <button type="button" data-mode="up" aria-pressed="false">正計時</button>
+        <button type="button" data-mode="up" aria-pressed="false">正計時</button><button type="button" data-mode="manual" aria-pressed="false">手動補登</button>
       </div>
       <div class="dial">
         <div class="band" id="ring" aria-hidden="true"></div>
@@ -52,13 +58,13 @@ body .dial .timer.long{font-size:11.5cqi}
       </div><div class="status" id="status" aria-live="polite">尚未開始</div>
       <div class="grid">
         <div class="field"><label for="category">類別</label><input id="category" list="cats" value="設計" placeholder="工作、設計、生活、讀書"><datalist id="cats"><option value="工作"><option value="設計"><option value="生活"><option value="讀書"></datalist></div>
-        <div class="field"><label for="task">執行名稱</label><input id="task" placeholder="例如：作品集排版"></div>
-        <div class="field"><label for="start">起始時間</label><input id="start" type="time"></div>
-        <div class="field"><label for="end">結束時間</label><input id="end" type="time"></div>
+        <div class="field"><label for="task">執行名稱（必填）</label><input required id="task" placeholder="例如：作品集排版"></div>
+        <div class="field times" hidden><label for="start">起始時間</label><input id="start" type="time"></div>
+        <div class="field times" hidden><label for="end">結束時間</label><input id="end" type="time"></div>
       </div>
       <div class="quick"><button class="chip active" data-min="25">25 分</button><button class="chip" data-min="40">40 分</button><button class="chip" data-min="50">50 分</button><button class="chip" data-min="90">90 分</button></div>
       <div class="actions"><button class="primary" id="startBtn">開始</button><button class="secondary" id="pauseBtn">暫停</button><button class="ghost" id="finishBtn">完成並記錄</button><button class="ghost" id="resetBtn">重設</button></div>
-      <div class="note">每圈 60 分鐘，暫停時間不計入。也可手動填寫起訖時間後按「完成並記錄」。紀錄保存在此瀏覽器。</div>
+      <div class="note"><span id="timerNote">每圈 60 分鐘，不計暫停時間。</span>紀錄保存在此瀏覽器。</div>
     </section>
     <aside class="stats">
       <section class="stat"><h2>本週總覽</h2><div class="big" id="weekTotal">0 分</div><div class="muted" id="weekRange">—</div></section>
@@ -89,7 +95,16 @@ body .dial .timer.long{font-size:11.5cqi}
   const quick=document.querySelector('.quick');
   const startBtn=document.getElementById('startBtn'),pauseBtn=document.getElementById('pauseBtn');
   const ring=document.getElementById('ring'),extra=document.getElementById('extra'),scale=document.getElementById('scale');
-  let up=false,autoEnd=false;
+  let up=false,autoEnd=false,editing=false,held=null;
+  const finishBtn=document.getElementById('finishBtn');
+  function layout(){
+    document.querySelector('.dial').hidden=startBtn.hidden=pauseBtn.hidden=editing;
+    document.querySelectorAll('.times').forEach(el=>el.hidden=!editing);
+    quick.hidden=up||editing;
+    finishBtn.textContent=editing?'儲存紀錄':'完成並記錄';
+    document.getElementById('timerNote').textContent=editing?'結束早於起始時，視為跨日。':'每圈 60 分鐘，不計暫停時間。';
+    modes.forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.mode===(editing?'manual':up?'up':'down'))))
+  }
   for(const field of [start,end]) field.addEventListener('input',()=>{autoEnd=false});
   let id=null;
   let running=false;
@@ -121,7 +136,7 @@ body .dial .timer.long{font-size:11.5cqi}
     extra.style.setProperty('--amount',Math.max(0,seconds-3600)/36+'%');
     scale.textContent=(up?'已計時':'剩餘時間')+'・每格 5 分';
     const done=!up&&seconds===0;
-    startBtn.disabled=running||done;
+    startBtn.disabled=running||done;finishBtn.disabled=!editing&&!started;
     startBtn.textContent=done?'已到時':running?'進行中':started?'繼續':'開始';
     pauseBtn.disabled=!running;
     chips.forEach(x=>x.disabled=running);
@@ -208,23 +223,39 @@ body .dial .timer.long{font-size:11.5cqi}
 
   function reset(){
     started=null;
+    held=null;
     autoEnd=false;
     start.value='';
     end.value='';
     stop(0);
-    status.textContent='尚未開始';
+    status.textContent=editing?'請輸入起訖時間':'尚未開始';
   }
 
   function canChange(){
     return !started || confirm('切換後會清除這次尚未記錄的時間。確定切換嗎？');
   }
   modes.forEach(button=>button.addEventListener('click',()=>{
-    const next=button.dataset.mode==='up';
-    if(next===up||!canChange())return;
-    up=next;
-    modes.forEach(x=>x.setAttribute('aria-pressed',String(x===button)));
-    quick.hidden=up;
-    if(started)reset();else {draw();status.textContent='尚未開始';}
+    const dest=button.dataset.mode;
+    if(dest==='manual'){
+      if(editing)return;
+      if(running)pause();
+      held={start:start.value,end:end.value,autoEnd};
+      editing=true;
+      autoEnd=false;
+      if(started&&!end.value)end.value=tv(new Date());
+      status.textContent=started?'計時已停止，將依起訖時間記錄。':'請輸入起訖時間';
+      layout();draw();return
+    }
+    const next=dest==='up';
+    if(editing){
+      if((start.value||end.value)&&!confirm('離開補登？尚未儲存的起訖時間會捨棄。'))return;
+      if(next!==up&&!canChange())return;
+      start.value=held?.start||'';end.value=held?.end||'';autoEnd=!!held?.autoEnd;
+      editing=false;held=null;
+    }else if(next===up||!canChange())return;
+    if(next!==up)reset();
+    up=next;layout();draw();
+    status.textContent=started?(autoEnd?'時間到！可以完成並記錄。':'已暫停'):'尚未開始';
   }));
 
   function manual(){
@@ -249,7 +280,8 @@ body .dial .timer.long{font-size:11.5cqi}
     let actualEnd;
 
     // 有手動填寫結束時間時，以手動起訖時間為準；否則採實際計時時間。
-    if(end.value&&!autoEnd){
+    if(editing){
+      if(!start.value||!end.value){status.textContent='請填寫起始與結束時間。';(!start.value?start:end).focus();return}
       durationMinutes=manual();
       actualEnd=end.value;
     }else{
@@ -273,7 +305,7 @@ body .dial .timer.long{font-size:11.5cqi}
       end:actualEnd,
       date:now.toISOString()
     });
-    save(arr);
+    try{save(arr)}catch{status.textContent='無法儲存，請檢查瀏覽器儲存空間。';return}
 
     const recordedTask=task.value.trim();
     const recordedDuration=durationMinutes;
@@ -313,6 +345,7 @@ body .dial .timer.long{font-size:11.5cqi}
     if(!sorted.length)recordsBox.innerHTML='<div class="empty">本週還沒有專注紀錄。</div>';
     sorted.forEach(r=>recordsBox.insertAdjacentHTML('beforeend',`<div class="record"><span class="badge">${esc(r.category)}</span><div><div class="rtitle">${esc(r.task)}</div><div class="muted">${r.start} → ${r.end}</div></div><div>${dur(r.duration)}</div><button class="delete" data-id="${r.id}">刪除</button></div>`));
     recordsBox.querySelectorAll('.delete').forEach(b=>b.addEventListener('click',()=>{
+      if(!confirm('確定刪除這筆紀錄？'))return;
       save(load().filter(r=>r.id!==Number(b.dataset.id)));
       render();
     }));
@@ -336,7 +369,10 @@ body .dial .timer.long{font-size:11.5cqi}
   document.getElementById('startBtn').addEventListener('click',startTimer);
   document.getElementById('pauseBtn').addEventListener('click',pause);
   document.getElementById('finishBtn').addEventListener('click',finish);
-  document.getElementById('resetBtn').addEventListener('click',reset);
+  document.getElementById('resetBtn').addEventListener('click',()=>{
+    if((started||start.value||end.value)&&!confirm('確定重設？這次未記錄的時間會清除。'))return;
+    reset()
+  });
 
   draw();
   render();

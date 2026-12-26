@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="description" content="讓設計從脈絡中出發，在乎把實務經驗中的看見與需求重新做設計思考，並透過不同方式轉譯社會議題。" />
+  <meta name="description" content="從社會工作出發，我用資訊設計與互動作品，讓人看見社會議題背後的生活經驗，也更容易找到需要的資訊。" />
   <title>林鈺晴｜數位媒體設計研究生</title>
 
   <link rel="icon" type="image/png" href="favicon.png" />
@@ -37,7 +37,28 @@ main>section:not(.hero){padding:42px 0;border-top:1px solid #e0e5d9}.section-tit
 @media(max-width:940px){#tools .tool-card{padding:18px}#tools .tool-icon{width:36px;height:36px;font-size:18px}#tools .tool-title{font-size:18px}}
 @media(max-width:780px){#tools .tools-grid{grid-template-columns:1fr;gap:14px}#tools .tool-card{gap:8px}#tools .tool-link{margin-top:6px}}</style>
   <link rel="stylesheet" href="column/column.css">
-</head>
+<style>
+  :focus-visible{outline:3px solid #9a6614;outline-offset:4px}
+  .nav-links{gap:clamp(13px,2vw,28px)}
+  .work-header,.tool-shortcuts{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:20px}
+  .tool-shortcuts{justify-content:flex-start;gap:8px 22px}
+  .work-header h2{margin:0}
+  .work-header a,.tool-shortcuts a{font-size:15px;font-weight:600;color:#516440;padding:5px 0;text-decoration:underline;text-underline-offset:5px;text-decoration-color:#b8c5a7}
+  .project{border-radius:18px;border:1px solid #dce3d5;overflow:hidden}
+  .project svg{width:100%;display:block}
+  .project>div{padding:20px 24px 24px}
+  .project h3{margin:4px 0;font-size:22px}
+  .project h3 span,#games h3 span{float:right}
+  .project p:last-child{margin:0;font-size:15px;color:#56614e}
+  .project:hover{border-color:#77895f;background:#fafbf7}
+  #games .tool-card{gap:0;background:#f6f8f1}
+  #games .tool-card:hover{background:#fff7dc}
+  .sharing{padding:0 0 30px;font-size:14px}
+  .sharing summary{cursor:pointer;width:fit-content;padding:7px 0}
+  .share-actions{margin:0;justify-content:start}
+  .share-btn{padding:6px 0;font-size:14px}
+  @media(max-width:680px){.hero-actions a{padding:10px 16px;font-size:15px}.work-header a{font-size:13px}.project>div{padding:18px}.nav-item{padding:7px 0}main>section:not(.hero){padding:30px 0}}
+</style></head>
 <body>
   <div class="site">
     <header class="wrap">
@@ -46,10 +67,11 @@ main>section:not(.hero){padding:42px 0;border-top:1px solid #e0e5d9}.section-tit
         <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="mobileNav" aria-label="開啟選單">選單 <span class="menu-icon" aria-hidden="true">⌄</span></button>
         <div class="nav-links" id="mobileNav">
           <a class="nav-item" href="#about">關於我</a>
+          <a class="nav-item" href="#work">精選作品</a>
           <a class="nav-item" href="#column">專欄</a>
-          <a class="nav-item" href="#news">設計消息</a>
           <a class="nav-item" href="#tools">網頁工具</a>
-          <a class="nav-item" href="game.html">小遊戲</a>
+          <a class="nav-item" href="#games">小遊戲</a>
+          <a class="nav-item" href="#news">設計消息</a>
         </div>
       </nav>
     </header>
@@ -61,17 +83,10 @@ main>section:not(.hero){padding:42px 0;border-top:1px solid #e0e5d9}.section-tit
           <h1>林鈺晴 <span>Ching</span></h1>
           <div class="scribble" aria-hidden="true"></div>
           <p class="identity">數位媒體設計研究生</p>
-<p class="lead">讓設計從脈絡中出發，在乎把實務經驗中的看見與需求重新做設計思考，並透過不同方式轉譯社會議題。</p>
+<p class="lead">從社會工作出發，我用資訊設計與互動作品，讓人看見社會議題背後的生活經驗，也更容易找到需要的資訊。</p>
           <div class="hero-actions">
+            <a class="cta" href="https://www.behance.net/6252b211" target="_blank" rel="noopener noreferrer">查看作品集 ↗</a>
             <a class="cta" href="mailto:key04604@gmail.com">聯絡我</a>
-            <a class="cta game-cta" href="game.html">玩我的小遊戲</a>
-            <a class="cta rps-cta" href="game2.html">玩連線猜拳</a>
-          </div>
-          <div class="share-actions" aria-label="分享網站">
-            <a class="share-btn" id="shareLine" href="#" target="_blank" rel="noopener noreferrer">LINE 分享</a>
-            <a class="share-btn" id="shareFacebook" href="#" target="_blank" rel="noopener noreferrer">Facebook 分享</a>
-            <button class="share-btn" id="shareSystem" type="button">分享網站</button>
-            <span class="share-status" id="shareStatus" aria-live="polite"></span>
           </div>
           <span class="float-doodle d1">↗</span>
           <span class="float-doodle d2">✎</span>
@@ -90,12 +105,40 @@ main>section:not(.hero){padding:42px 0;border-top:1px solid #e0e5d9}.section-tit
 
 
       <section class="wrap" id="about">
-<h2 class="section-title">經驗與興趣</h2>
+<h2 class="section-title">關於我｜經驗與專長</h2>
 <div class="about-grid" id="skills">
-<article><span class="minor">01　</span><h3>社會議題分析與資訊轉譯</h3><p>將觀察到的社會議題，嘗試用資訊圖像化的方式將資訊進行轉譯。也依不同對象的理解程度與使用情境，調整資訊呈現方式。</p></article>
-<article><span class="minor">02　</span><h3>視覺傳達</h3><p>用 Adobe Illustrator、Photoshop、InDesign、Procreate、Canva製作活動 Banner、社群圖文、插畫設計</p></article>
-<article><span class="minor">03　</span><h3>活動企劃與專案執行</h3><p>活動需求確認、內容發想、流程規劃及前置籌備，及活動現場機動支援、參與者回饋整理及方案成效評估。</p></article>
+<article><span class="minor">01　</span><h3>社會議題分析與資訊轉譯</h3><p>從社工實務中觀察需求，依讀者的背景與使用情境，將複雜的社會議題整理成圖像與文字。</p></article>
+<article><span class="minor">02　</span><h3>視覺傳達</h3><p>使用 Illustrator、Photoshop、InDesign、Procreate 與 Canva，設計活動橫幅、社群圖文與插畫。</p></article>
+<article><span class="minor">03　</span><h3>活動企劃與專案執行</h3><p>從確認需求、規劃內容到現場執行，整理參與者回饋，評估方案成效。</p></article>
 </div></section>
+<section class="wrap" id="work" aria-labelledby="work-title">
+  <div class="work-header"><h2 class="section-title" id="work-title">精選作品</h2><a href="https://www.behance.net/6252b211" target="_blank" rel="noopener noreferrer">Behance 作品集 ↗</a></div>
+  <div class="tools-grid">
+    <a class="project" href="art-radar.html">
+      <svg viewBox="0 0 500 176" aria-hidden="true" fill="none">
+        <path fill="#dde9cd" d="M0 0h500v176H0z"/>
+        <g stroke="#acbf98" stroke-width="1.3"><path d="M-10 130 142 45 299 86 404 10 520 90M-30 155 143 61 299 103 405 27 520 104M-10 88 158 6 293 51 390-10M60 190 185 113 299 151 425 63 520 150"/><path d="M86-15 23 201M222-30l-56 245M311-15l75 224M480-30l-53 241"/></g>
+        <path d="M-20 33Q108 211 251 89T535 134" stroke="#fffdf4" stroke-width="30"/>
+        <path d="M-20 33Q108 211 251 89T535 134" stroke="#587249" stroke-width="3" stroke-dasharray="5 7"/>
+        <circle cx="107" cy="120" r="8" fill="#ffbd45"/><circle cx="404" cy="54" r="8" fill="#ffbd45"/>
+        <ellipse cx="252" cy="139" rx="30" ry="6" fill="#48613d" opacity=".2"/>
+        <path d="M252 138Q207 94 207 69a45 45 0 1 1 90 0q0 25-45 69" fill="#445a39"/><circle cx="252" cy="69" r="21" fill="#ffdf87"/>
+      </svg>
+      <div><p class="tool-kicker">ART RADAR</p><h3>藝文活動地圖 <span>→</span></h3><p>從台灣地圖找展覽、手作體驗和講座，收藏想去的活動。</p></div>
+    </a>
+    <a class="project" href="design-finder-v3.html">
+      <svg viewBox="0 0 500 176" aria-hidden="true">
+        <path fill="#fff0be" d="M0 0h500v176H0z"/>
+        <g transform="rotate(-12 160 85)"><rect x="106" y="21" width="105" height="132" rx="6" fill="#f5bd49"/><circle cx="158" cy="76" r="36" fill="#fff6d9"/><path d="M123 133h70" stroke="#785427" stroke-width="4"/></g>
+        <g transform="rotate(12 335 88)"><rect x="285" y="19" width="105" height="133" rx="6" fill="#72895c"/><path fill="#e0eacf" d="M299 111l39-73 39 73zM300 123h77v7h-77z"/></g>
+        <rect x="187" y="16" width="124" height="145" rx="6" fill="#fffefa"/>
+        <path d="M249 34v82M208 75h82M220 46l58 58M220 104l58-58" stroke="#405736" stroke-width="16"/>
+        <circle cx="249" cy="75" r="10" fill="#ffda73"/><path d="M210 134h76" stroke="#45583a" stroke-width="5"/>
+      </svg>
+      <div><p class="tool-kicker">DESIGN FINDER</p><h3>設計靈感搜尋 <span>→</span></h3><p>依風格探索開放素材、設計師與最新設計消息。</p></div>
+    </a>
+  </div>
+</section>
 <!-- column:start -->
 <section class="wrap" id="column" aria-labelledby="column-heading">
   <h2 class="section-title" id="column-heading">專欄</h2>
@@ -117,14 +160,13 @@ main>section:not(.hero){padding:42px 0;border-top:1px solid #e0e5d9}.section-tit
 <!-- column:end -->
 <section class="wrap" id="tools">
         <h2 class="section-title">網頁工具</h2>
-        <p class="tools-intro">安排週末、記錄專注時間，或抽一張今天的運勢籤。</p>
-
-        <div class="tools-grid"><a class="tool-card" href="art-radar.html"><div class="tool-card-top"><div><p class="tool-kicker">ART RADAR</p><h3 class="tool-title">藝文活動地圖</h3></div><span class="tool-icon" aria-hidden="true">◎</span></div><p class="tool-desc">從台灣地圖找展覽、手作體驗和設計講座，收藏想去的活動。</p><span class="tool-link">探索活動 →</span></a>
-          <a class="tool-card" href="pomodoro.html" aria-label="開啟桌面蕃茄鐘">
+        <div class="tool-shortcuts"><a href="art-radar.html">藝文活動地圖 →</a><a href="design-finder-v3.html">設計靈感搜尋 →</a></div>
+        <div class="tools-grid">
+          <a class="tool-card" href="pomodoro.html" aria-label="開啟桌面番茄鐘">
             <div class="tool-card-top">
               <div>
                 <p class="tool-kicker">FOCUS TIMER</p>
-                <h3 class="tool-title">桌面蕃茄鐘</h3>
+                <h3 class="tool-title">桌面番茄鐘</h3>
               </div>
               <div class="tool-icon" aria-hidden="true">⏱</div>
             </div>
@@ -162,9 +204,16 @@ main>section:not(.hero){padding:42px 0;border-top:1px solid #e0e5d9}.section-tit
         </a>
       </section>
 
+      <section class="wrap" id="games">
+        <h2 class="section-title">小遊戲</h2>
+        <div class="tools-grid">
+          <a class="tool-card" href="game.html"><p class="tool-kicker">01 / 單人</p><h3 class="tool-title">小蜜蜂 <span>→</span></h3></a>
+          <a class="tool-card" href="game2.html"><p class="tool-kicker">02 / 2–3 人</p><h3 class="tool-title">連線猜拳 <span>→</span></h3></a>
+        </div>
+      </section>
       <section class="wrap" id="news">
-        <h2 class="section-title">最新消息</h2>
-        <p class="news-intro">自動彙整「台灣設計研究院」相關 Google 新聞，每日早上更新。</p>
+        <h2 class="section-title">設計消息</h2>
+        <p class="news-intro">台灣設計研究院相關報導</p>
         <div class="news-grid" id="newsGrid" aria-live="polite">
           <article class="news-card news-state">正在載入最新消息⋯</article>
         </div>
@@ -185,6 +234,14 @@ main>section:not(.hero){padding:42px 0;border-top:1px solid #e0e5d9}.section-tit
           <a href="https://www.behance.net/6252b211" target="_blank" rel="noopener noreferrer">Behance｜設計作品集 ↗</a>
         </div>
       </div>
+      <details class="sharing"><summary>分享網站</summary>
+          <div class="share-actions" aria-label="分享網站">
+            <a class="share-btn" id="shareLine" href="#" target="_blank" rel="noopener noreferrer">LINE 分享</a>
+            <a class="share-btn" id="shareFacebook" href="#" target="_blank" rel="noopener noreferrer">Facebook 分享</a>
+            <button class="share-btn" id="shareSystem" type="button">系統分享或複製連結</button>
+            <span class="share-status" id="shareStatus" aria-live="polite"></span>
+          </div>
+      </details>
     </footer>
   </div>
 
@@ -388,13 +445,13 @@ main>section:not(.hero){padding:42px 0;border-top:1px solid #e0e5d9}.section-tit
     function closeMenu() {
       if (!menuToggle || !mobileNav) return;
       mobileNav.classList.remove('open');
-      menuToggle.setAttribute('aria-expanded', 'false');
+      menuToggle.setAttribute('aria-expanded', 'false');menuToggle.setAttribute('aria-label','開啟選單');
     }
 
     if (menuToggle && mobileNav) {
       menuToggle.addEventListener('click', () => {
         const isOpen = mobileNav.classList.toggle('open');
-        menuToggle.setAttribute('aria-expanded', String(isOpen));
+        menuToggle.setAttribute('aria-expanded', String(isOpen));menuToggle.setAttribute('aria-label',isOpen?'關閉選單':'開啟選單');
       });
 
       mobileNav.querySelectorAll('a').forEach(link => {
@@ -409,7 +466,7 @@ main>section:not(.hero){padding:42px 0;border-top:1px solid #e0e5d9}.section-tit
       });
 
       document.addEventListener('keydown', event => {
-        if (event.key === 'Escape') closeMenu();
+        if (event.key === 'Escape' && mobileNav.classList.contains('open')) {closeMenu();menuToggle.focus()}
       });
 
       window.addEventListener('resize', () => {
